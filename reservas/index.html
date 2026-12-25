@@ -73,7 +73,7 @@ dialog::backdrop{background:#04141bb0}dialog form,#ficha{display:grid;gap:12px}d
 <h1>Cenar en Donosti</h1></header>
 <section class="jar" aria-label="Reservar hablando">
 <button class="go" id="jm" aria-pressed="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M128 176a48 48 0 0 0 48-48V64a48 48 0 0 0-96 0v64a48 48 0 0 0 48 48Zm80-48a8 8 0 0 0-16 0 64 64 0 0 1-128 0 8 8 0 0 0-16 0 80.100 80.100 0 0 0 72 79.600V232a8 8 0 0 0 16 0v-24.400A80.100 80.100 0 0 0 208 128Z"/></svg><span id="jt">Toca y dime dónde reservo</span></button>
-<p id="jh" hidden>Aquí el micrófono directo no está disponible. Pulsa el micro del teclado y habla: se envía solo al callarte. <button id="jr">Probar el micrófono otra vez</button></p><form id="jF" class="jb" hidden><input id="jq" aria-label="Tu petición" autocomplete="off" enterkeyhint="send" placeholder="Esta noche en…"><button class="go" id="js">Pedir</button></form>
+<p id="jh" hidden>Toca el micro del teclado, abajo a la derecha, y habla. Se envía solo al callarte. <button id="jr">Probar el micrófono otra vez</button></p><form id="jF" class="jb" hidden><input id="jq" aria-label="Tu petición" autocomplete="off" enterkeyhint="send" placeholder="Esta noche en…"><button class="go" id="js">Pedir</button></form>
 <div class="row" id="jx"><button id="je">Escribir</button><button id="jv" aria-pressed="true" hidden>Que me conteste en voz alta</button></div>
 <div id="jl" role="log" aria-live="polite"></div></section>
 <section class="plan" aria-label="Tu cena">
@@ -217,12 +217,14 @@ function view(v){const m=v==='mapa';$('vL').hidden=m;$('vM').hidden=!m;$('tL').s
 $('tL').onclick=()=>view('lista');$('tM').onclick=()=>view('mapa');addEventListener('hashchange',()=>view(location.hash.slice(1)));
 new MutationObserver(()=>geo&&base()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>geo&&base());
 /* reservar hablando */
-let J=[],jbusy=false,ask=null,voz=null,habla=true;
-const jset=v=>{jbusy=v;$('js').disabled=$('jm').disabled=v;$('jt').textContent=v?'Un momento…':'Toca y dime dónde reservo'};
+// Dentro de la app de Claude del iPhone las páginas no tienen micrófono: se habla con el del teclado.
+const APPIOS=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!/Safari\//.test(navigator.userAgent);let LIBRE='Toca y dime dónde reservo';
+let J=[],jbusy=false,ask=null,hayAsk=null,voz=null,habla=true;
+const jset=v=>{jbusy=v;$('js').disabled=$('jm').disabled=v;$('jt').textContent=v?'Un momento…':LIBRE};
 const decir=t=>{if(voz&&habla)voz.speak(t.slice(0,1900),{language:'es'}).catch(()=>{})};
 function jdraw(){$('jl').innerHTML=J.slice(-2).map(m=>m.yo?`<p class="yo">${esc(m.yo)}</p>`:`<div class="el"><p>${esc(m.el)}</p>${(m.ids||[]).map(byId).filter(Boolean).map(r=>`<div><b>${esc(r.name)}</b><p class="sub">${esc(place(r))}. ${r.shut?'':esc(route(r)[1])}.${r.aviso?'<br>'+esc(r.aviso):''}${shutDay(r)?'<br>Ese día cierra.':''}</p>${book(r)}</div>`).join('')}</div>`).join('')}
 const el=(t,x)=>{J.push({el:t,...x});jdraw();decir(t)};
-async function pedir(q){q=q.trim();if(!q||jbusy)return;if(!ask)return toast('La voz no está disponible aquí. Abre la app con tu sesión de Claude iniciada.');if(!col)return toast('Los datos aún no han cargado.');
+async function pedir(q){q=q.trim();if(!q||jbusy)return;if(!ask){jset(true);await Promise.race([hayAsk,new Promise(r=>setTimeout(r,8000))]);jset(false)}if(!ask)return toast('La voz no está disponible aquí. Abre la app con tu sesión de Claude iniciada.');if(!col)return toast('Los datos aún no han cargado.');
  const antes=J.slice(-6).map(m=>m.yo?'Usuario: '+m.yo:'Tú: '+m.el).join('\n');J.push({yo:q});$('jq').value='';jdraw();jset(true);
  try{const n=new Date,o=await ask.json(`Ayudas a reservar mesa por voz, solo en los restaurantes de la lista. Contestas en español de España, breve y natural. Ahora es ${n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} (${today()}), ${pad(n.getHours())}:${pad(n.getMinutes())}.
 Lo que dice el usuario viene de un dictado: los nombres pueden estar mal escritos ("la hamburguesía" es Burgesia).
@@ -247,22 +249,24 @@ Petición: ${JSON.stringify(q)}`,{cache:false});
  finally{jset(false)}}
 $('jv').onclick=()=>{habla=!habla;$('jv').setAttribute('aria-pressed',habla);if(!habla)voz?.stop()};
 /* audio: micro del navegador; donde no lo hay, el del teclado */
-{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=$('jt'),B=$('jm'),libre=T.textContent;let rec=null,pausa,dicta=false,fallos=0;
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,T=$('jt'),B=$('jm');let rec=null,pausa,dicta=false,fallos=0,ya=APPIOS;
  try{fallos=+localStorage.sinMicro||0}catch{}
  const anota=n=>{fallos=n;try{localStorage.sinMicro=n}catch{}},pinta=(on,t)=>{B.setAttribute('aria-pressed',on);T.textContent=t};
- const teclado=()=>{dicta=true;$('jF').hidden=false;$('jh').hidden=false;$('jq').focus()};
- B.onclick=()=>{if(jbusy)return;if(rec)return rec.stop();voz?.stop();if(!SR||fallos>1)return teclado();
-  const x=rec=new SR;let malo=false;x.lang='es-ES';x.interimResults=true;$('jq').value='';
+ // El teclado del iPhone solo se abre si el foco va dentro del propio toque: por eso, tras un fallo, el siguiente toque ya no prueba el micro.
+ const muestra=()=>{dicta=true;$('jF').hidden=$('jh').hidden=false;LIBRE='Toca y habla con el teclado';if(!jbusy)T.textContent=LIBRE},teclado=()=>{muestra();$('jq').focus()};
+ if(ya){$('jr').hidden=$('je').hidden=true;muestra()}
+ B.onclick=()=>{if(jbusy)return;if(rec)return rec.stop();voz?.stop();if(!SR||ya||fallos>1)return teclado();
+  const x=rec=new SR;let malo=false;const nada=()=>{if(rec!==x)return;malo=ya=true;rec=null;clearTimeout(espera);pinta(false,LIBRE);teclado();try{x.abort()}catch{}},espera=setTimeout(nada,4000);x.onstart=()=>clearTimeout(espera);x.lang='es-ES';x.interimResults=true;$('jq').value='';
   x.onresult=e=>{anota(0);$('jq').value=[...e.results].map(r=>r[0].transcript).join('');T.textContent=$('jq').value};
-  x.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error)){malo=true;anota(fallos+1);teclado()}};
-  x.onend=()=>{rec=null;pinta(false,libre);if(!malo&&$('jq').value.trim())pedir($('jq').value)};
-  try{x.start();pinta(true,'Te escucho…')}catch{rec=null;teclado()}};
- $('jr').onclick=()=>{anota(0);dicta=false;$('jh').hidden=true;$('jF').hidden=true;B.click()};
+  x.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error)){anota(fallos+1);nada()}};
+  x.onend=()=>{clearTimeout(espera);if(rec===x)rec=null;if(!malo)pinta(false,LIBRE);if(!malo&&$('jq').value.trim())pedir($('jq').value)};
+  try{x.start();pinta(true,'Te escucho…')}catch{nada()}};
+ $('jr').onclick=()=>{anota(0);ya=dicta=false;LIBRE='Toca y dime dónde reservo';$('jh').hidden=true;$('jF').hidden=true;B.click()};
  $('je').onclick=()=>{dicta=false;$('jF').hidden=!$('jF').hidden;if(!$('jF').hidden)$('jq').focus()};
  $('jq').addEventListener('input',()=>{clearTimeout(pausa);if(dicta&&$('jq').value.trim().length>5)pausa=setTimeout(()=>{if(dicta&&!jbusy){$('jq').blur();pedir($('jq').value)}},2500)});
  $('jF').onsubmit=e=>{e.preventDefault();clearTimeout(pausa);$('jq').blur();pedir($('jq').value)}}
 const uso=(n,f)=>window.claude?.use(n).then(x=>x&&f(x)).catch(()=>{});
-uso('sample',x=>ask=x);uso('tts',x=>{voz=x;$('jv').hidden=false});
+hayAsk=uso('sample',x=>ask=x);uso('tts',x=>{voz=x;$('jv').hidden=false});
 /* borradores entre versiones */
 const hot=window.claude?.hot,F=['eName','eCat','eIco','eBarrio','eCity','eTel','ePre','eUrl','pText','buscar','jq'];let back=null;
 document.addEventListener('input',()=>hot?.snapshot?.(()=>({v:F.map(i=>$(i).value),ed:editing,open:$('dE').open?'e':$('dP').open?'p':'',n:$('dF').open&&$('nota')?[cur,$('nota').value]:null})));
