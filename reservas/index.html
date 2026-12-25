@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cenar en Donosti</title>
+<meta name="claude:search" content="Agenda personal de restaurantes de Donostia para reservar cena. Se elige día, hora y personas, y cada restaurante tiene un botón que abre su web de reservas, un WhatsApp ya escrito o su ficha de Google Maps. Permite pegar una lista, importar un CSV, buscar, editar y borrar. Cabecera ilustrada con la bahía de La Concha al atardecer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2530);--ink:light-dark(#10303d,#f3efe8);--soft:light-dark(#4d6873,#a9c0c8);--line:light-dark(#cfdde1,#2a4a57);--field:light-dark(#fff,#143440);--sea:#0f5a70;--go:#c8371f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+header{position:relative;background:#f6a77c;color:#33180f}
+header svg{display:block;width:100%;height:clamp(170px,30vw,270px)}
+h1{position:absolute;left:max(16px,5vw);top:20px;margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800}
+.plan{background:var(--sea);color:#fff;padding:16px max(16px,5vw) 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:500;font-size:15px}
+input,select,textarea,button,.btn{font:inherit;font-size:17px;min-height:46px;border-radius:8px}
+input:not([type=checkbox]),select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+button,.btn{border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid #f6a77c;outline-offset:2px}
+main{padding:20px max(16px,5vw) 90px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bar label{flex:1 1 220px}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+h2{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}li p{margin:2px 0 0;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px}.acts .go{min-width:124px}
+#empty{padding:28px 0;max-width:60ch}#empty h2{font-size:28px;margin-bottom:8px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04141bb0}dialog form{display:grid;gap:14px}dialog p{margin:0;color:var(--soft)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;min-height:0}
+.end{display:flex;gap:10px;flex-wrap:wrap}.end .go{flex:1}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10303d;color:#fff;border:1px solid #5d8593;padding:8px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+@media(max-width:620px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}li{grid-template-columns:minmax(0,1fr)}.acts .go{flex:1}}
+</style></head><body>
+<header>
+<svg viewBox="0 0 1200 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#f6a77c"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#e79a7c"/><stop offset="1" stop-color="#0f5a70"/></linearGradient></defs>
+<path fill="url(#s)" d="M0 0h1200v270H0z"/><circle cx="690" cy="150" r="34" fill="#fff0cf"/>
+<g transform="translate(60 34)"><path fill="#a8606a" d="M-60 168H0C70 150 120 96 205 88c70-4 130 50 215 80z"/><path fill="#7d4559" d="M196 89v-24h9v-9h8v9h8v25z"/></g>
+<path fill="#a8606a" d="M860 168c60-12 90-72 170-78 80-4 110 40 170 48v30z"/><path fill="#7d4559" d="M1018 91V74h34v18zM1032 74V56h6v18z"/>
+<path fill="url(#w)" d="M0 166h1200v104H0z"/>
+<path fill="#7d4559" d="M520 172c30-8 52-36 92-38 50 0 66 30 118 38z"/><path fill="#fff0cf" d="M606 135v-12h8v12z"/>
+<path fill="none" stroke="#ffe2bd" stroke-width="3" stroke-linecap="round" d="M640 186h100M664 198h58M676 210h32"/>
+<g id="rail" fill="none" stroke="#fff" stroke-width="5"></g></svg>
+<h1>Cenar en Donosti</h1></header>
+<section class="plan" aria-label="Tu cena">
+<label>Día<input id="dia" type="date"></label>
+<label>Hora<select id="hora"></select></label>
+<label>Personas<select id="gente"></select></label>
+<label>A nombre de<input id="nombre" autocomplete="name"></label></section>
+<main>
+<div class="bar"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, barrio o nota"></label><button id="add">Añadir uno</button><button id="paste">Pegar lista</button></div>
+<p id="state" role="status">Cargando tus restaurantes…</p>
+<div id="empty" hidden><h2>Pega aquí tu lista de notas</h2><p>Un restaurante por línea. Si la línea lleva teléfono o enlace, también se guarda.</p><button class="go" id="paste2">Pegar lista</button></div>
+<ul id="list"></ul></main>
+<dialog id="dEdit"><form id="fEdit"><h2 id="tEdit"></h2>
+<label>Restaurante<input id="eName" required></label><label>Barrio o nota<input id="eNote"></label>
+<label>Enlace para reservar<input id="eUrl" inputmode="url" placeholder="https://"></label>
+<label>Teléfono<input id="eTel" type="tel"></label>
+<label class="check"><input id="eWa" type="checkbox">Acepta reservas por WhatsApp en ese número</label>
+<div class="end"><button class="go">Guardar</button><button type="button" id="del">Borrar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<dialog id="dPaste"><form id="fPaste"><h2>Pegar lista</h2><p>Un restaurante por línea. Los repetidos se saltan.</p>
+<label>Lista<textarea id="pText" rows="9"></textarea></label>
+<label>O un CSV de «Guardados» de Google Takeout<input id="pFile" type="file" accept=".csv,.txt"></label>
+<div class="end"><button class="go">Añadir a la app</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Deshacer</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const http=u=>/^https?:\/\//i.test(u||'')?u:'';
+let col=null,rows=[],editing=null,timer,undone=null;
+const SVG='http://www.w3.org/2000/svg';
+for(let x=0;x<1200;x+=60){const p=document.createElementNS(SVG,'path');p.setAttribute('d',`M${x} 226h60M${x} 262h60M${x} 222v48M${x+30} 230c-20 0-20 28 0 28s20-28 0-28`);$('rail').append(p)}
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+for(let m=19*60+30;m<=23*60;m+=15){const t=pad(m/60|0)+':'+pad(m%60);$('hora').add(new Option(t,t))}
+for(let n=1;n<=12;n++)$('gente').add(new Option(n,n));
+$('hora').value='21:00';$('gente').value='2';$('dia').min=$('dia').value=today();
+const plan=['dia','hora','gente','nombre'];
+try{const p=JSON.parse(localStorage.plan||'{}');for(const k of plan)if(p[k]&&!(k==='dia'&&p[k]<today()))$(k).value=p[k]}catch{}
+const digits=t=>{let d=String(t||'').replace(/\D/g,'').replace(/^00/,'');return d.length===9?'34'+d:d};
+const mapsUrl=r=>http(r.maps)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' Donostia San Sebastián');
+function message(){const d=$('dia').value||today(),f=new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),n=+$('gente').value;
+ return `Hola, quería reservar mesa para ${n} ${n===1?'persona':'personas'} el ${f} a las ${$('hora').value}${$('nombre').value.trim()?', a nombre de '+$('nombre').value.trim():''}. ¿Tenéis sitio? Gracias.`}
+function route(r){
+ if(http(r.url))return[r.url,'Abre su página de reservas'];
+ if(r.wa&&digits(r.tel))return[`https://wa.me/${digits(r.tel)}?text=${encodeURIComponent(message())}`,'Abre WhatsApp con el mensaje escrito'];
+ return[mapsUrl(r),r.tel?'Llama al teléfono o míralo en Google Maps':'Abre su ficha en Google Maps']}
+function draw(){const q=norm($('buscar').value),s=rows.filter(r=>norm(r.name+' '+(r.note||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ $('list').innerHTML=s.map(r=>{const[u,how]=route(r);return`<li><div><h2>${esc(r.name)}</h2>${r.note?`<p>${esc(r.note)}</p>`:''}<p>${how}${r.tel?` · <a href="tel:+${digits(r.tel)}" style="color:inherit">${esc(r.tel)}</a>`:''}</p></div><div class="acts"><a class="btn go" target="_blank" rel="noopener" href="${esc(u)}" aria-label="Reservar en ${esc(r.name)}">Reservar</a><button data-edit="${esc(r.id)}" aria-label="Editar ${esc(r.name)}">Editar</button></div></li>`}).join('');
+ $('empty').hidden=!!rows.length||!col;if(col)$('state').textContent=rows.length?(q?`${s.length} de ${rows.length} restaurantes`:`${rows.length} ${rows.length===1?'restaurante':'restaurantes'}`):''}
+function toast(t,u){undone=u;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const fail=()=>toast('No se ha podido guardar. Prueba otra vez.');
+const save=({id,...d})=>col.doc(id).set(d);
+function open(r){if(!col)return toast('Los datos aún no han cargado.');editing=r;$('tEdit').textContent=r?'Editar restaurante':'Añadir restaurante';$('eName').value=r?.name||'';$('eNote').value=r?.note||'';$('eUrl').value=r?.url||'';$('eTel').value=r?.tel||'';$('eWa').checked=!!r?.wa;$('del').hidden=!r;$('dEdit').showModal()}
+function csv(t){const o=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+=x;i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){row.push(c);c=''}else if(x==='\n'){row.push(c.replace(/\r$/,''));o.push(row);row=[];c=''}else c+=x}row.push(c);o.push(row);return o}
+function parse(t){t=t.replace(/^\ufeff/,'');
+ const table=csv(t),h=table.findIndex(r=>r.length>2&&r.some(c=>norm(c)==='url'));
+ if(h>=0){const u=table[h].findIndex(c=>norm(c)==='url');return table.slice(h+1).filter(r=>r[0]?.trim()).map(r=>({name:r[0].trim(),note:(r[1]||'').trim(),maps:http(r[u])}))}
+ return t.split(/\r?\n/).map(l=>{let url='',tel='';
+  l=l.replace(/https?:\/\/\S+/i,m=>(url=m,' ')).replace(/(?:\+|00)?(?:34[\s.-]?)?[6-9]\d{2}(?:[\s.-]?\d){6}(?!\d)/,m=>(tel=m.trim(),' '));
+  l=l.replace(/^\s*(?:[-*•–·]|\d+[.)]|\[[ x]?\])\s*/i,'');
+  const m=l.match(/^(.*?)\s*(?:\s[-–—]\s|[,:;(|])\s*(.*)$/),clean=s=>(s||'').replace(/^[\s,:;|()–—-]+|[\s,:;|()–—-]+$/g,'').replace(/\s+/g,' ');
+  const isMap=/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url);
+  return{name:clean(m?m[1]:l),note:clean(m?m[2]:''),tel,url:isMap?'':url,maps:isMap?url:''}}).filter(r=>r.name)}
+for(const k of plan)$(k).addEventListener('input',()=>{try{localStorage.plan=JSON.stringify(Object.fromEntries(plan.map(k=>[k,$(k).value])))}catch{}draw()});
+$('buscar').oninput=draw;$('add').onclick=()=>open(null);
+$('paste').onclick=$('paste2').onclick=()=>col?$('dPaste').showModal():toast('Los datos aún no han cargado.');
+$('list').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)open(rows.find(r=>r.id===b.dataset.edit))};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('fEdit').onsubmit=async e=>{e.preventDefault();let u=$('eUrl').value.trim();if(u&&!http(u))u='https://'+u;const name=$('eName').value.trim();if(!name)return;
+ try{await save({maps:'',...editing,id:editing?.id||crypto.randomUUID(),name,note:$('eNote').value.trim(),url:u,tel:$('eTel').value.trim(),wa:$('eWa').checked});$('dEdit').close();toast('Guardado')}catch{fail()}};
+$('del').onclick=async()=>{const r=editing;try{await col.doc(r.id).delete();$('dEdit').close();toast(r.name+' borrado',()=>save(r))}catch{fail()}};
+$('undo').onclick=()=>{$('toast').hidden=true;undone?.().catch(fail)};
+$('pFile').onchange=async e=>{const f=e.target.files[0];if(f)$('pText').value=await f.text()};
+$('fPaste').onsubmit=async e=>{e.preventDefault();const seen=new Set(rows.map(r=>norm(r.name))),all=parse($('pText').value),add=all.filter(r=>!seen.has(norm(r.name))&&seen.add(norm(r.name)));
+ try{for(const r of add)await save({note:'',tel:'',url:'',maps:'',wa:false,...r,id:crypto.randomUUID()});$('fPaste').reset();$('dPaste').close();toast(`${add.length} ${add.length===1?"añadido":"añadidos"}${all.length>add.length?`, ${all.length-add.length} repetidos`:''}`)}catch{fail()}};
+const hot=window.claude?.hot,F=['eName','eNote','eUrl','eTel','pText','buscar'];
+document.addEventListener('input',()=>hot?.snapshot?.(()=>({v:F.map(i=>$(i).value),wa:$('eWa').checked,ed:editing,open:$('dEdit').open?'e':$('dPaste').open?'p':''})));
+let back=null;const start=d=>{back=d?.v?d:null;restore()};
+function restore(){if(!back||!col)return;const d=back;back=null;if(d.open==='e')open(d.ed);if(d.open==='p')$('dPaste').showModal();F.forEach((i,n)=>$(i).value=d.v[n]);$('eWa').checked=d.wa;draw()}
+hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{const off='No se han podido cargar tus restaurantes. Abre la página con tu sesión de Claude iniciada y recarga.';
+ const t=setTimeout(()=>$('state').textContent=off,10000);
+ try{const db=await window.claude?.use('db');if(!db)throw 0;const c=db.collection('sitios');
+  c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(t);rows=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r.name);col=c;draw();restore()},()=>{clearTimeout(t);$('state').textContent=off})
+ }catch{clearTimeout(t);$('state').textContent=off}})();
+}</script></body></html>
