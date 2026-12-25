@@ -52,6 +52,8 @@ dialog::backdrop{background:#04141bb0}dialog form,#ficha{display:grid;gap:12px}d
 .check{display:flex;gap:8px;align-items:center;min-height:40px}.check input{width:21px;height:21px;min-height:0;margin:0}
 .end{display:flex;gap:8px;flex-wrap:wrap}.end .go{flex:1}
 .ph{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}.ph figure{margin:0;flex:0 0 72%;scroll-snap-align:start;position:relative}.ph img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;right:6px;top:6px;background:#0a2a35d9;color:#fff;border:0;font-size:15px}
+.bk{display:flex;flex-wrap:wrap;gap:6px}.bk .btn{flex:1 1 auto;padding:7px 8px}.end .bk{flex:1 1 auto}.leaflet-container .bk a.btn:not(.go){color:var(--ink)}
+#dias{grid-column:1/-1;order:-1;margin:0}#dias button{border-color:#ffffff80}#dias [aria-pressed=true]{background:#fff;border-color:#fff;color:#0f5a70}
 .warn{border-top:2px solid var(--go);padding-top:8px}
 #toast{position:fixed;z-index:2000;left:50%;bottom:18px;transform:translateX(-50%);background:#10303d;color:#fff;border:1px solid #5d8593;padding:8px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
 @media(max-width:620px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{max-width:none}}
@@ -69,7 +71,7 @@ dialog::backdrop{background:#04141bb0}dialog form,#ficha{display:grid;gap:12px}d
 <h1>Cenar en Donosti</h1></header>
 <section class="plan" aria-label="Tu cena">
 <label>Día<input id="dia" type="date"></label><label>Hora<select id="hora"></select></label>
-<label>Personas<select id="gente"></select></label><label>A nombre de<input id="nombre" autocomplete="name"></label></section>
+<label>Personas<select id="gente"></select></label><label>A nombre de<input id="nombre" autocomplete="name"></label><div class="row" id="dias" role="group" aria-label="Elegir día"></div></section>
 <main>
 <div class="tabs" role="tablist"><button role="tab" id="tL" aria-controls="vL">Lista</button><button role="tab" id="tM" aria-controls="vM">Mapa</button></div>
 <div class="fil"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, barrio o nota"></label>
@@ -111,7 +113,7 @@ for(let m=1170;m<=1380;m+=15){const t=pad(m/60|0)+':'+pad(m%60);$('hora').add(ne
 for(let n=1;n<=12;n++)$('gente').add(new Option(n,n));
 for(const k in IC)$('eIco').add(new Option(k[0].toUpperCase()+k.slice(1),k));
 $('eDays').innerHTML=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map((d,i)=>`<label class="check" style="order:${i||7}"><input type="checkbox" value="${i}" id="d${i}">${d}</label>`).join('');
-$('hora').value='21:00';$('gente').value='2';$('dia').min=$('dia').value=today();
+$('hora').value='21:00';$('gente').value='2';$('nombre').value='Mikel';$('dia').min=$('dia').value=today();
 const plan=['dia','hora','gente','nombre'];
 try{const p=JSON.parse(localStorage.plan||'{}');for(const k of plan)if(p[k]&&!(k==='dia'&&p[k]<today()))$(k).value=p[k]}catch{}
 const digits=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^00/,'');return d.length===9?'34'+d:d};
@@ -119,15 +121,20 @@ const mapsUrl=r=>http(r.maps)||'https://www.google.com/maps/search/?api=1&query=
 const day=()=>new Date(($('dia').value||today())+'T12:00');
 function message(){const f=day().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),n=+$('gente').value,w=$('nombre').value.trim();return `Hola, quería reservar mesa para ${n} ${n===1?'persona':'personas'} el ${f} a las ${$('hora').value}${w?', a nombre de '+w:''}. ¿Tenéis sitio? Gracias.`}
 const wa=r=>`https://wa.me/${digits(r.tel)}?text=${encodeURIComponent(message())}`;
-function route(r){if(r.wa&&digits(r.tel))return[wa(r),'Se abre WhatsApp con el mensaje escrito'];if(http(r.url))return[r.url,'Se abre su web'];return[mapsUrl(r),'Se abre su ficha de Google Maps']}
+const movil=r=>/^34[67]/.test(digits(r.tel)),social=u=>/instagram\.|facebook\./i.test(u),directa=u=>/covermanager|thefork|reservas\.|\/book/i.test(u);
+function route(r){const t=digits(r.tel),u=http(r.url);if(r.wa&&t)return[wa(r),'Se abre WhatsApp con el mensaje escrito','Reservar'];if(u&&!social(u))return[u,directa(u)?'Se abre su página de reservas. El día y la hora se eligen allí':'Se abre su web','Reservar'];if(t)return movil(r)?[wa(r),'Se abre WhatsApp con el mensaje escrito. Si no lo usan, llama','WhatsApp']:['tel:+'+t,'Solo por teléfono','Llamar'];return[mapsUrl(r),'Se abre su ficha de Google Maps','Ver en Google']}
+function second(r){const t=digits(r.tel),m=route(r)[0];if(!t||m.startsWith('tel:'))return'';return movil(r)&&!m.includes('wa.me')?[wa(r),'WhatsApp']:['tel:+'+t,'Llamar']}
+const link=(r,[h,l],c)=>`<a class="btn ${c}" ${h.startsWith('tel:')?'':'target="_blank" rel="noopener" '}href="${esc(h)}" aria-label="${esc(l)}: ${esc(r.name)}">${esc(l)}</a>`;
 const shutDay=r=>(r.cierra||[]).includes(day().getDay());
-const book=r=>r.shut?'<p class="sub">Cerrado definitivamente</p>':`<a class="btn go" target="_blank" rel="noopener" href="${esc(route(r)[0])}" aria-label="Reservar en ${esc(r.name)}">Reservar</a>`;
+const book=r=>{if(r.shut)return'<p class="sub">Cerrado definitivamente</p>';const m=route(r),b=second(r);return`<div class="bk">${link(r,[m[0],m[2]],'go')}${b?link(r,b,''):''}</div>`};
 const place=r=>[r.barrio&&r.barrio!==r.city?r.barrio:'',r.city].filter(Boolean).join(', ');
 const img=id=>'/_blob/'+encodeURIComponent(id);
 function sel(){const q=norm($('buscar').value),z=$('zona').value,p=$('precio').value;return rows.filter(r=>(!cat||r.cat===cat)&&(!z||r.city===z)&&(!p||r.precio===p)&&(!fav||r.fav)&&(!dia||(!r.shut&&!shutDay(r)))&&norm([r.name,r.barrio,r.note,r.city,r.cat,r.dir].join(' ')).includes(q))}
 const cats=()=>[...new Set([...rows].sort((a,b)=>(a.orden??999)-(b.orden??999)).map(r=>r.cat||'Otros'))];
 function card(r){const f=r.fotos||[];return`<article class="card" style="--c:${color(r)}"><button class="pic" data-open="${esc(r.id)}" aria-label="Ver ${esc(r.name)}">${f[0]?`<img loading="lazy" alt="" src="${img(f[0])}">`:svg(ico(r))}</button>${f.length>1?`<div class="th">${f.slice(1,4).map(x=>`<img loading="lazy" alt="" src="${img(x)}">`).join('')}</div>`:''}<button class="fav" data-fav="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="Favorito: ${esc(r.name)}">${HEART}</button><button class="nm" data-open="${esc(r.id)}">${esc(r.name)}</button><p class="sub">${[r.barrio||r.city,r.precio,r.note].filter(Boolean).map(esc).join(' · ')}${shutDay(r)?'<br>Ese día cierra':''}</p>${book(r)}</article>`}
-function draw(){if(!col)return;const s=sel(),C=cats();
+function dias(){const h=today();$('dias').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(h+'T12:00');d.setDate(d.getDate()+i);const v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),t=i<2?['Hoy','Mañana'][i]:d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'}).replace(/[.,]/g,'');return`<button data-d="${v}" aria-pressed="${v===$('dia').value}">${t[0].toUpperCase()+t.slice(1)}</button>`}).join('')}
+$('dias').onclick=e=>{const b=e.target.closest('[data-d]');if(b){$('dia').value=b.dataset.d;$('dia').dispatchEvent(new Event('input'))}};
+function draw(){dias();if(!col)return;const s=sel(),C=cats();
  const ch=['',...C].map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?svg(DEF[c]||(c==='Otros'?'carne':'cubiertos')):''}${esc(c||'Todo')}</button>`).join('');if($('cats')._h!==ch){$('cats')._h=ch;$('cats').innerHTML=ch;$('catl').innerHTML=C.map(c=>`<option value="${esc(c)}">`).join('')}
  const n={};rows.forEach(r=>n[r.city]=(n[r.city]||0)+1);const Z=Object.keys(n).filter(k=>k&&k!=='undefined').sort((a,b)=>n[b]-n[a]);const zh='<option value="">Todas</option>'+Z.map(z=>`<option value="${esc(z)}">${esc(z)} (${n[z]})</option>`).join('');if($('zona')._h!==zh){const v=$('zona').value;$('zona')._h=zh;$('zona').innerHTML=zh;$('zona').value=Z.includes(v)?v:''}
  const un=dia?s.filter(r=>!(r.cierra||[]).length).length:0;
@@ -140,8 +147,8 @@ const save=({id,...d})=>col.doc(id).set(d),byId=i=>rows.find(r=>r.id===i);
 const patch=(id,o)=>save({...byId(id),...o}).catch(fail);
 function ficha(id){const r=byId(id);if(!r){$('dF').close();return}cur=id;if(document.activeElement?.id==='nota')return;const f=r.fotos||[];
  $('ficha').innerHTML=`<h2>${esc(r.name)}</h2><p>${[r.cat,place(r),r.precio].filter(Boolean).map(esc).join(' · ')}</p>${f.length?`<div class="ph">${f.map(x=>`<figure><img alt="" src="${img(x)}"><button data-rm="${esc(x)}">Quitar</button></figure>`).join('')}</div>`:''}
- <div class="end">${book(r)}${r.tel?`<a class="btn" href="tel:+${digits(r.tel)}">${esc(r.tel)}</a>`:''}</div>
- ${r.shut?'':`<p class="sub">${route(r)[1]}${r.dir?`. ${esc(r.dir)}`:''}</p>`}${r.aviso?`<p class="warn">${esc(r.aviso)}</p>`:''}
+ <div class="end">${book(r)}${movil(r)&&!r.shut&&!/Llamar/.test(book(r))?`<a class="btn" style="color:inherit" href="tel:+${digits(r.tel)}">Llamar</a>`:''}</div>
+ ${r.shut?'':`<p class="sub">${route(r)[1]}${r.dir?`. ${esc(r.dir)}`:''}${r.tel?`. ${esc(r.tel)}`:''}</p>`}${r.aviso?`<p class="warn">${esc(r.aviso)}</p>`:''}
  <label>Tu nota<textarea id="nota" rows="2" placeholder="Qué pedir, con quién ir…">${esc(r.note)}</textarea></label>
  <div class="end"><button data-a="fav" aria-pressed="${!!r.fav}">Favorito</button>${assets?'<button data-a="foto">Añadir fotos</button>':''}<a class="btn" style="color:inherit" target="_blank" rel="noopener" href="${esc(mapsUrl(r))}">Fotos y horario en Google</a><button data-a="mapa">${r.lat?'Ver en el mapa':'Colocar en el mapa'}</button>${r.lat?'<button data-a="mover">Mover</button>':''}<button data-a="edit">Editar</button><button data-a="x">Cerrar</button></div>`;
  if(!$('dF').open)$('dF').showModal()}
@@ -202,7 +209,7 @@ document.addEventListener('input',()=>hot?.snapshot?.(()=>({v:F.map(i=>$(i).valu
 const start=d=>{back=d?.v?d:null;restore()};
 function restore(){if(!back||!col)return;const d=back;back=null;if(d.open==='e')edit(d.ed);if(d.open==='p')$('dP').showModal();F.forEach((i,n)=>$(i).value=d.v[n]??'');if(d.n){ficha(d.n[0]);$('nota').value=d.n[1]}draw()}
 hot?.ready?hot.ready(start):start(hot?.data);
-view(location.hash.slice(1));
+dias();view(location.hash.slice(1));
 (async()=>{const off='No se han podido cargar tus restaurantes. Abre la página con tu sesión de Claude iniciada y recarga.',t=setTimeout(()=>$('state').textContent=off,10000);
  window.claude?.use('assets').then(a=>assets=a).catch(()=>{});
  try{const db=await window.claude?.use('db');if(!db)throw 0;const c=db.collection('sitios');
