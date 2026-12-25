@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b4a5e"><meta name="apple-mobile-web-app-title" content="Cenar">
 <link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="app.webmanifest">
-<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="app.css">
-</head><body>
+<link rel="stylesheet" href="app.css">
+<script defer src="voz.js"></script><script defer src="app.js"></script></head><body>
 <header id="cab"><div class="fila"><h1>¿Dónde cenamos?</h1><button id="bAj" class="red" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
 <button id="bPlan" aria-haspopup="dialog"><span id="planT"></span><span class="cam">Cambiar</span></button>
 <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span id="micT">Pídelo hablando</span></button>
@@ -17,10 +17,9 @@
 <div class="bus"><input id="buscar" type="search" aria-label="Buscar restaurante" placeholder="Buscar restaurante o barrio"></div>
 <div class="chips" id="cats" role="group" aria-label="Tipo de comida"></div><div class="chips" id="fil" role="group" aria-label="Filtros"></div>
 <p id="n" role="status">Cargando tus restaurantes…</p><div id="lista"></div></section>
-<section id="vM" hidden><div class="chips" id="filM" role="group" aria-label="Filtros del mapa"></div><div id="map"></div><p id="nM" class="sub"></p><p id="hint">Toca un punto del mapa para ver lo que tienes más cerca.</p><div id="cerca"></div></section>
+<section id="vM" hidden><div class="chips" id="filM" role="group" aria-label="Filtros del mapa"></div><div id="map"></div><p id="nM" class="sub"></p><p id="hint">Toca un número para abrirlo; si es azul, hay alguno de tu lista. Toca otro punto del mapa para ver lo más cercano.</p><div id="cerca"></div></section>
 <section id="vR" hidden></section></main>
 <nav aria-label="Secciones"><button data-v="I" aria-current="page"><svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3V3zM17 11v10"/></svg>Cenar</button><button data-v="M"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Mapa</button><button data-v="R"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Mis reservas</button></nav>
 <dialog id="hoja"><div id="hC"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="leaflet.js"></script><script src="voz.js"></script><script src="app.js"></script>
 </body></html>

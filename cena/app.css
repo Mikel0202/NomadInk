@@ -45,3 +45,5 @@ dialog{border:0;padding:0;margin:auto auto 0;width:min(100vw,600px);max-width:no
 details{background:var(--caja);border-radius:13px;padding:0 16px}summary{min-height:48px;display:list-item;align-content:center;font-weight:600;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 0;border-top:1px solid var(--line)}td+td{text-align:right}details .sub{padding:8px 0 14px}
 .otro i{width:30px;height:30px;font-size:17px;border-width:1.5px}.mas{width:100%;margin-top:14px}
 .fo .ini{padding:16px 0 0 18px}
+
+.gru b{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0d2a35;border:2.5px solid #5f7680;font-size:17px;font-weight:700;box-shadow:0 1px 5px #0006}.gru.mio b{background:#0b4a5e;color:#fff;border-color:#fff}

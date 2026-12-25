@@ -1,6 +1,6 @@
 """Monta la app en una carpeta. Sin clave: datos abiertos. Con --clave ARCHIVO: datos y fotos cifrados, para poder alojarla gratis.
 uso: montar.py DATOS.json FOTOS/ SALIDA/ [--clave archivo]"""
-import json, os, sys, shutil, base64, pathlib
+import gzip, json, os, sys, shutil, base64, pathlib
 AQUI = pathlib.Path(__file__).parent; datos, fotos, sal = map(pathlib.Path, sys.argv[1:4]); clave = pathlib.Path(sys.argv[5]).read_text().strip() if len(sys.argv) > 5 else None
 if sal.exists() and not clave: shutil.rmtree(sal)
 (sal / 'fotos').mkdir(parents=True, exist_ok=True)
@@ -13,7 +13,7 @@ if clave:
     M = sal / 'modo.json'; s = base64.b64decode(json.loads(M.read_text())['sal']) if M.exists() else os.urandom(16)  # misma clave de una vez para otra
     k = AESGCM(PBKDF2HMAC(hashes.SHA256(), 32, s, 600000).derive(clave.encode()))
     cifra = lambda b: (iv := os.urandom(12)) + k.encrypt(iv, b, None)
-    (sal / 'modo.json').write_text(json.dumps({'sal': base64.b64encode(s).decode()})); (sal / 'datos.bin').write_bytes(cifra(datos.read_bytes()))
+    (sal / 'modo.json').write_text(json.dumps({'sal': base64.b64encode(s).decode()})); (sal / 'datos2.bin').write_bytes(cifra(gzip.compress(datos.read_bytes(), 9)))
     for f in fotos.glob('*.webp'):  # las que ya están no cambian
         if not (b := sal / 'fotos' / (f.stem + '.bin')).exists(): b.write_bytes(cifra(f.read_bytes()))
 else:
