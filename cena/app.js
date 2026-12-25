@@ -112,8 +112,8 @@ function editar(r) { ficha = null; const v = r || { city: 'Donostia', cat: cat |
   if (r) $('eQ').onclick = () => { mete(r.id, { fuera: true }); fuera(); toast(r.name + ' quitado. Puedes recuperarlo en Ajustes.') } }
 $('bAj').onclick = ajustes;
 function ajustes() { ficha = null; const q = Object.keys(S.ed).filter(i => S.ed[i].fuera);
-  hoja(`${X}<h2>Ajustes</h2><label>Las reservas van a nombre de<input id="aN" autocomplete="name" value="${esc(S.nombre)}"></label><label class="ck"><input type="checkbox" id="aV" ${S.voz ? 'checked' : ''}>Contestarme en voz alta</label><div class="links"><button id="aA"><span>Añadir un restaurante</span></button>${q.length ? `<button id="aR"><span>Recuperar los ${q.length} quitados</span></button>` : ''}<button id="aC"><span>Copiar mis datos</span><span class="sub">Copia de seguridad</span></button></div><label>Restaurar una copia<textarea id="aP" rows="2" placeholder="Pega aquí la copia"></textarea></label><button class="btn" id="aS">Restaurar</button><p class="sub">Tus favoritos, notas y reservas se guardan solo en este móvil.</p>`);
-  $('aN').oninput = e => { S.nombre = e.target.value.trim(); guarda(); pinta() }; $('aV').onchange = e => { S.voz = e.target.checked; guarda() }; $('aA').onclick = () => editar(null); if (q.length) $('aR').onclick = () => { q.forEach(i => delete S.ed[i].fuera); guarda(); junta(); pinta(); ajustes() };
+  hoja(`${X}<h2>Ajustes</h2><label>Las reservas van a nombre de<input id="aN" autocomplete="name" value="${esc(S.nombre)}"></label>${IOS ? '' : `<label class="ck"><input type="checkbox" id="aV" ${S.voz ? 'checked' : ''}>Contestarme en voz alta</label>`}<div class="links"><button id="aA"><span>Añadir un restaurante</span></button>${q.length ? `<button id="aR"><span>Recuperar los ${q.length} quitados</span></button>` : ''}<button id="aC"><span>Copiar mis datos</span><span class="sub">Copia de seguridad</span></button></div><label>Restaurar una copia<textarea id="aP" rows="2" placeholder="Pega aquí la copia"></textarea></label><button class="btn" id="aS">Restaurar</button><p class="sub">Tus favoritos, notas y reservas se guardan solo en este móvil.</p>`);
+  $('aN').oninput = e => { S.nombre = e.target.value.trim(); guarda(); pinta() }; if ($('aV')) $('aV').onchange = e => { S.voz = e.target.checked; guarda() }; $('aA').onclick = () => editar(null); if (q.length) $('aR').onclick = () => { q.forEach(i => delete S.ed[i].fuera); guarda(); junta(); pinta(); ajustes() };
   $('aC').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('Copiado. Pégalo en Notas.'), () => toast('No se ha podido copiar.'));
   $('aS').onclick = () => { try { const d = JSON.parse($('aP').value); if (!Array.isArray(d.res) || typeof d.fav !== 'object' || !d.plan) throw 0; localStorage[K] = JSON.stringify({ ...vacio, ...d }); location.reload() } catch { toast('Eso no parece una copia de esta app.') } } }
 
@@ -153,7 +153,9 @@ function cerca(p) { yo?.remove(); yo = L.marker(p, { interactive: false, icon: L
 const tema = () => geo && calles(); new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', tema);
 
 /* voz */
-const di = t => { if (!S.voz || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u) } catch { } };
+/* en iPhone no se contesta en voz alta: después de sonar una voz, Safari deja sordo el micro (WebKit 321436) */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const di = t => { if (IOS || !S.voz || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u) } catch { } };
 function pedir(f) { f = f.trim(); if (!f) return; if (!rows.length) return toast('Los restaurantes aún no han cargado.'); $('q').value = ''; $('q').blur(); vista('I'); const o = Voz.entender(f, rows);
   if (o.dia) P.dia = o.dia; if (o.hora) P.hora = o.hora; if (o.gente) P.gente = o.gente; guarda();
   let l = o.ids.map(byId), t; if (o.azar) { const s = rows.filter(r => propio(r) && sirve(r) && r.cat !== 'Desayunos' && /Donostia/.test(r.city)); l = [s[Math.random() * s.length | 0]] } else if (o.tipo) l = rows.filter(r => sirve(r) && r.cat === o.tipo).sort((a, b) => b.fav - a.fav || !!a.extra - !!b.extra || (via(b)[1] === 'Reservar') - (via(a)[1] === 'Reservar') || (b.city === 'Donostia') - (a.city === 'Donostia')).slice(0, 3);
@@ -162,7 +164,20 @@ function pedir(f) { f = f.trim(); if (!f) return; if (!rows.length) return toast
 { const SR = window.SpeechRecognition || window.webkitSpeechRecognition, icono = matchMedia('(display-mode: standalone)').matches || navigator.standalone; let rec = null, sin = !SR || !PROPIA, dic = false, pau;
   try { if (icono && localStorage.sinMicro) sin = true } catch { }
   const T = t => $('micT').textContent = t, tecla = () => { sin = dic = true; $('fV').hidden = false; $('qAyuda').textContent = 'Toca el micro del teclado, abajo a la derecha, y habla. Se envía solo al callarte.'; T('Pídelo hablando'); $('mic').className = ''; $('q').focus() };
-  $('mic').onclick = () => { if (rec) return rec.stop(); try { speechSynthesis.cancel() } catch { } if (sin) return tecla(); const x = rec = new SR; let txt = '', mal = false; const no = () => { if (rec !== x) return; mal = true; rec = null; clearTimeout(esp); if (icono) try { localStorage.sinMicro = 1 } catch { } tecla(); try { x.abort() } catch { } }, esp = setTimeout(no, 4000); x.lang = 'es-ES'; x.interimResults = true; x.onstart = () => clearTimeout(esp); x.onresult = e => { txt = [...e.results].map(r => r[0].transcript).join(''); T(txt) }; x.onerror = e => { if (/not-allowed|service|audio-capture/.test(e.error)) no() }; x.onend = () => { clearTimeout(esp); if (rec === x) rec = null; if (!mal) { $('mic').className = ''; T('Pídelo hablando'); pedir(txt) } }; try { x.start(); $('mic').className = 'on'; T('Te escucho…') } catch { no() } };
+  const reposo = () => { rec = null; $('mic').className = ''; T('Pídelo hablando') };
+  const sordo = () => { reposo(); dic = true; $('fV').hidden = false; $('qAyuda').textContent = 'No te he oído. Toca el micro otra vez, o escribe aquí con el micro del teclado.' };
+  /* cada intento usa un reconocedor nuevo; si no llega nada, se corta y se prueba otra vez */
+  const oye = n => { const x = new SR, t0 = Date.now(); let txt = '', reloj, fin = false;
+    const suelta = () => { fin = true; clearTimeout(reloj); x.onstart = x.onspeechstart = x.onresult = x.onerror = x.onend = null; try { x.abort() } catch { } };
+    const acaba = () => { if (fin) return; suelta(); if (txt.trim()) { reposo(); $('fV').hidden = !dic; pedir(txt) } else if (n < 2 && !rec.para) { T('Un momento…'); rec = { para: 0, acaba: () => { clearTimeout(rec.t); sordo() } }; rec.t = setTimeout(() => oye(n + 1), 500) } else sordo() };
+    const niega = () => { if (fin) return; suelta(); rec = null; if (icono) try { localStorage.sinMicro = 1 } catch { } tecla() };
+    const espera = (ms, f = acaba) => { clearTimeout(reloj); reloj = setTimeout(f, ms) };
+    rec = { para: 0, acaba() { rec.para = 1; try { x.stop() } catch { } espera(700) } };
+    x.lang = 'es-ES'; x.interimResults = true; x.onstart = () => { T('Te escucho…'); espera(5000) }; x.onspeechstart = () => { if (!txt) espera(6000) };
+    x.onresult = e => { txt = [...e.results].map(r => r[0].transcript).join(''); T(txt); espera(rec.para ? 300 : 1800) };
+    x.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') n > 1 ? acaba() : niega() }; x.onend = () => { if (Date.now() - t0 > 60) acaba(); else espera(100) };
+    $('mic').className = 'on'; T('Te escucho…'); espera(icono ? 4000 : 15000, icono ? niega : acaba); try { x.start() } catch { n > 1 ? acaba() : niega() } };
+  $('mic').onclick = () => { if (rec) return rec.acaba(); if (!IOS) try { speechSynthesis.cancel() } catch { } if (sin) return tecla(); oye(1) };
   $('q').oninput = () => { clearTimeout(pau); if (dic && $('q').value.trim().length > 4) pau = setTimeout(() => pedir($('q').value), 2500) }; $('fV').onsubmit = e => { e.preventDefault(); clearTimeout(pau); pedir($('q').value) } }
 
 /* arranque: datos abiertos o cifrados con tu clave */
