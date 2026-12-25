@@ -43,3 +43,5 @@ dialog{border:0;padding:0;margin:auto auto 0;width:min(100vw,600px);max-width:no
 .fo{position:relative}.cor{position:absolute;z-index:2;left:0;top:0;width:44px;height:44px;display:grid;place-items:center;color:#fff}.cor svg{width:25px;height:25px;fill:#04161d73;stroke-width:1.700}.cor[aria-pressed=true] svg{fill:#e8452a;stroke:#fff}.gran .cor{left:auto;right:8px;top:8px}.gran .cor svg{width:31px;height:31px}
 .r .e-si{color:light-dark(#1d6b45,#7fd3a6)}.r .e-no{color:light-dark(#b3301a,#ff9a83)}.gran .pie p+p{margin-top:2px}
 details{background:var(--caja);border-radius:13px;padding:0 16px}summary{min-height:48px;display:list-item;align-content:center;font-weight:600;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 0;border-top:1px solid var(--line)}td+td{text-align:right}details .sub{padding:8px 0 14px}
+.otro i{width:30px;height:30px;font-size:17px;border-width:1.5px}.mas{width:100%;margin-top:14px}
+.fo .ini{padding:16px 0 0 18px}

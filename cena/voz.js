@@ -6,7 +6,7 @@ const Voz = (() => {
   const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const N = '(\\d{1,2}|' + Object.keys(NUM).join('|') + ')', num = x => NUM[x] || +x, p2 = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
-  const TIPOS = { Sushi: 'sushi japones ramen nikkei', Hamburguesas: 'hamburguesa hamburguesas burger burguer', Italiano: 'italiano pizza pasta', Mexicano: 'mexicano tacos', Venezolano: 'venezolano arepa arepas', Elegante: 'elegante especial', Desayunos: 'desayuno desayunar cafe churros' };
+  const TIPOS = { Sushi: 'sushi japones ramen nikkei', Hamburguesas: 'hamburguesa hamburguesas burger burguer', Italiano: 'italiano pizza pasta', Mexicano: 'mexicano tacos', Venezolano: 'venezolano arepa arepas', Elegante: 'elegante especial', Desayunos: 'desayuno desayunar cafe churros', Asador: 'asador brasa chuleta chuleton txuleta sidreria', 'Pintxos y bares': 'pintxos pintxo pinchos tapas', Pescado: 'pescado marisco', 'Asiático': 'chino tailandes thai coreano asiatico', Indio: 'indio', Kebab: 'kebab', Vegetariano: 'vegetariano vegano poke', Latino: 'peruano argentino colombiano latino' };
   /* Formas en que el dictado suele escribir algunos nombres */
   const ALIAS = { 'la hamburguesia': 'burgesia', hamburguesia: 'burgesia', 'la burguesia': 'burgesia', burguesia: 'burgesia', 'malum rex': 'malun rex', 'rosi la loca': 'rosi la loka', nam: 'nam', cai: 'kai', quiai: 'kai', zumare: 'zmare' };
   const VACIAS = new Set('en el la los las de del al a para por y e un una con mi me quiero queria quisiera reserva reservar reservame mesa restaurante cenar cena sitio favor porfa busca buscame llama llamame personas hoy noche'.split(' '));
@@ -37,13 +37,15 @@ const Voz = (() => {
     /* restaurante: compara cada nombre con cada trozo de la frase */
     for (const k in ALIAS) if (q.includes(' ' + k + ' ')) { q = q.replace(' ' + k + ' ', ' ' + ALIAS[k] + ' '); break }
     const w = q.trim().split(' ').filter(Boolean), abiertos = sitios.filter(r => !r.shut), puntos = [];
+    const GEN = /^(bar|restaurante|restaurant|jatetxea|taberna|cafeteria|cafe|cerveceria|pizzeria|asador|sidreria|sagardotegia|erretegia|donostia|donosti|san|sebastian)$/;
     for (const r of abiertos) {
-      const full = norm(r.name.replace(/\(.*?\)/g, '')), formas = [full, ...full.split(' o ')].filter(Boolean); let best = 0;
+      const ent = norm(r.name.replace(/\(.*?\)/g, '')), full = r.extra ? ent.split(' ').filter(x => !GEN.test(x)).join(' ') || ent : ent, formas = [...new Set([full, ent, ...full.split(' o ')])].filter(Boolean); let best = 0;
       for (const n of formas) { const k = n.split(' ').length, pega = n.replace(/ /g, '');
         for (let L = Math.max(1, k - 1); L <= k + 1; L++) for (let i = 0; i + L <= w.length; i++) { const t = w.slice(i, i + L); if (t.every(x => VACIAS.has(x))) continue; best = Math.max(best, igual(t.join(''), pega) + (t.join('') === pega ? .1 + pega.length / 200 : 0)) } }
-      const partes = full.split(' ').filter(x => x.length > 4 && !VACIAS.has(x) && !/^(asador|sushi|ramen|hotel|burger)$/.test(x)); if (best < .85 && partes.some(x => w.includes(x))) best = .85;
-      if (best < .85 && full.split(' ').length > 1) for (let i = 0; i + 1 < w.length; i++) if (!VACIAS.has(w[i]) && full.startsWith(w[i] + ' ' + w[i + 1])) best = .86;
+      const partes = full.split(' ').filter(x => x.length > 4 && !VACIAS.has(x) && !/^(asador|sushi|ramen|hotel|burger)$/.test(x)); if (!r.extra && best < .85 && partes.some(x => w.includes(x))) best = .85;
+      if (!r.extra && best < .85 && full.split(' ').length > 1) for (let i = 0; i + 1 < w.length; i++) if (!VACIAS.has(w[i]) && full.startsWith(w[i] + ' ' + w[i + 1])) best = .86;
       const sitio = norm([r.barrio, r.city].join(' ')).split(' ').filter(x => x.length > 3); if (sitio.some(x => w.includes(x))) best += .04;
+      if (r.extra) { if (best < .86) continue; if (norm(frase).includes(ent) && ent !== full) best += .05; best -= .04 } /* los del directorio piden el nombre casi exacto; ante la duda, gana tu lista */
       if (best >= .7) puntos.push([best, r]);
     }
     puntos.sort((a, b) => b[0] - a[0]);
