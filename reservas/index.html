@@ -1,37 +1,60 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Cenar en Donosti</title>
-<meta name="claude:search" content="Agenda personal de restaurantes de Donostia para reservar cena. Se elige día, hora y personas, y cada restaurante tiene un botón que abre su web de reservas, un WhatsApp ya escrito o su ficha de Google Maps. Permite pegar una lista, importar un CSV, buscar, editar y borrar. Cabecera ilustrada con la bahía de La Concha al atardecer.">
+<meta name="claude:search" content="Agenda personal de restaurantes para reservar cena. Una vista de tarjetas por categoría y zona, con fotos y botón de reservar, y un mapa interactivo de calles con un símbolo por tipo de comida. Se filtra por zona, precio, favoritos y día de cierre, y un botón elige un sitio al azar. Cabecera ilustrada con la bahía de La Concha al atardecer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2530);--ink:light-dark(#10303d,#f3efe8);--soft:light-dark(#4d6873,#a9c0c8);--line:light-dark(#cfdde1,#2a4a57);--field:light-dark(#fff,#143440);--sea:#0f5a70;--go:#c8371f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2530);--ink:light-dark(#10303d,#f3efe8);--soft:light-dark(#4d6873,#a9c0c8);--line:light-dark(#cfdde1,#2a4a57);--field:light-dark(#fff,#143440);--sea:#0f5a70;--go:#c8371f;--mw:light-dark(#9ecbd8,#0a4356);--ml:light-dark(#f7f1e6,#16323d);--mk:light-dark(#cfe0b8,#1f4a41);--mr:light-dark(#ffffff,#3b5a66);--mb:light-dark(#f0b98f,#7d6655)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 header{position:relative;background:#f6a77c;color:#33180f}
-header svg{display:block;width:100%;height:clamp(170px,30vw,270px)}
-h1{position:absolute;left:max(16px,5vw);top:20px;margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800}
-.plan{background:var(--sea);color:#fff;padding:16px max(16px,5vw) 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+header svg{display:block;width:100%;height:clamp(140px,24vw,230px)}
+h1{position:absolute;left:max(16px,4vw);top:16px;margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800}
+h2,h3,p{margin:0}
+.plan{background:var(--sea);color:#fff;padding:14px max(16px,4vw) 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
 label{display:block;font-weight:500;font-size:15px}
-input,select,textarea,button,.btn{font:inherit;font-size:17px;min-height:46px;border-radius:8px}
-input:not([type=checkbox]),select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
-button,.btn{border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+input,select,textarea,button,.btn{font:inherit;min-height:44px;border-radius:8px}
+input:not([type=checkbox]),select,textarea{width:100%;margin-top:3px;padding:7px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:17px}
+button,.btn{border:1px solid var(--line);background:transparent;color:inherit;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .go{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+[aria-pressed=true],[aria-selected=true]{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700}
 :focus-visible{outline:3px solid #f6a77c;outline-offset:2px}
-main{padding:20px max(16px,5vw) 90px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bar label{flex:1 1 220px}
-ul{list-style:none;margin:12px 0 0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-h2{margin:0;font-size:23px;line-height:1.15;overflow-wrap:anywhere}li p{margin:2px 0 0;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
-.acts{display:flex;gap:8px}.acts .go{min-width:124px}
-#empty{padding:28px 0;max-width:60ch}#empty h2{font-size:28px;margin-bottom:8px}
-dialog{border:0;border-radius:14px;padding:22px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#04141bb0}dialog form{display:grid;gap:14px}dialog p{margin:0;color:var(--soft)}
-.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;min-height:0}
-.end{display:flex;gap:10px;flex-wrap:wrap}.end .go{flex:1}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10303d;color:#fff;border:1px solid #5d8593;padding:8px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
-@media(max-width:620px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}li{grid-template-columns:minmax(0,1fr)}.acts .go{flex:1}}
+main{padding:14px max(16px,4vw) 90px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;max-width:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}.tabs button{border:0;border-radius:0}
+.fil{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding:3px 3px 8px}.row button{flex:none;border-radius:22px}
+.row svg{width:20px;height:20px}svg.i{fill:currentColor}
+#state{color:var(--soft);margin:6px 0}
+.cat{display:flex;align-items:center;gap:10px;margin:28px 0 4px;font-size:30px;font-weight:800;line-height:1.1}.cat svg{width:34px;height:34px;color:var(--c)}
+h3{font-size:19px;color:var(--soft);font-weight:700;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}
+.card{display:flex;flex-direction:column;position:relative}
+.pic{border:0;padding:0;border-radius:10px;overflow:hidden;width:100%;aspect-ratio:3/2;background:var(--c);color:#fff;display:block;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic>svg{position:absolute;right:-8%;bottom:-16%;width:76%;height:auto;opacity:.95}
+.th{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.fav{position:absolute;top:6px;left:6px;width:44px;padding:0;border:0;color:#fff}.fav svg{width:26px;height:26px;stroke:#fff;stroke-width:16;fill:#0004}.fav[aria-pressed=true]{background:none}.fav[aria-pressed=true] svg{fill:#fff}
+.nm{border:0;padding:8px 0 0;min-height:0;justify-content:flex-start;text-align:left;font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.sub{color:var(--soft);font-size:15.5px;flex:1;margin:2px 0 8px;overflow-wrap:anywhere}
+#mapbox{position:relative;margin:6px calc(-1*max(16px,4vw)) 0}#map{height:min(68vh,640px);background:var(--ml);font:inherit}
+.pin{background:var(--c);color:#fff;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 1px 4px #0007}.pin svg{width:21px;height:21px}
+.pin.off{opacity:.55}.me{background:var(--go);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--go)}
+.st{background:none;border:0;box-shadow:none;color:var(--ink);font-size:13px;font-weight:500;padding:0;text-shadow:0 0 3px var(--ml),0 0 3px var(--ml),0 0 2px var(--ml)}.st:before{display:none}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}.leaflet-popup-content{font-size:16px;margin:12px 14px}.leaflet-container a.btn{color:#fff}.leaflet-popup-content .end{margin-top:8px}
+.leaflet-bar a,.leaflet-control-attribution{background:var(--bg)!important;color:var(--ink)!important}
+#nearby{display:grid;gap:0;margin-top:12px}#nearby button{justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:8px 0}
+.leaflet-control-attribution{font-size:12px}#hint{padding:10px 0 0}
+dialog{border:0;border-radius:14px;padding:20px;width:min(560px,calc(100vw - 20px));max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04141bb0}dialog form,#ficha{display:grid;gap:12px}dialog h2{font-size:28px;line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.days{display:flex;flex-wrap:wrap;gap:4px 14px}
+.check{display:flex;gap:8px;align-items:center;min-height:40px}.check input{width:21px;height:21px;min-height:0;margin:0}
+.end{display:flex;gap:8px;flex-wrap:wrap}.end .go{flex:1}
+.ph{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}.ph figure{margin:0;flex:0 0 72%;scroll-snap-align:start;position:relative}.ph img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;right:6px;top:6px;background:#0a2a35d9;color:#fff;border:0;font-size:15px}
+.warn{border-top:2px solid var(--go);padding-top:8px}
+#toast{position:fixed;z-index:2000;left:50%;bottom:18px;transform:translateX(-50%);background:#10303d;color:#fff;border:1px solid #5d8593;padding:8px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+@media(max-width:620px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{max-width:none}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 1200 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -45,83 +68,143 @@ dialog::backdrop{background:#04141bb0}dialog form{display:grid;gap:14px}dialog p
 <g id="rail" fill="none" stroke="#fff" stroke-width="5"></g></svg>
 <h1>Cenar en Donosti</h1></header>
 <section class="plan" aria-label="Tu cena">
-<label>Día<input id="dia" type="date"></label>
-<label>Hora<select id="hora"></select></label>
-<label>Personas<select id="gente"></select></label>
-<label>A nombre de<input id="nombre" autocomplete="name"></label></section>
+<label>Día<input id="dia" type="date"></label><label>Hora<select id="hora"></select></label>
+<label>Personas<select id="gente"></select></label><label>A nombre de<input id="nombre" autocomplete="name"></label></section>
 <main>
-<div class="bar"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, barrio o nota"></label><button id="add">Añadir uno</button><button id="paste">Pegar lista</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tL" aria-controls="vL">Lista</button><button role="tab" id="tM" aria-controls="vM">Mapa</button></div>
+<div class="fil"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, barrio o nota"></label>
+<label>Zona<select id="zona"><option value="">Todas</option></select></label>
+<label>Precio<select id="precio"><option value="">Todos</option><option>€</option><option>€€</option><option>€€€</option></select></label></div>
+<div class="row" id="cats" role="group" aria-label="Categoría"></div>
+<div class="row"><button class="go" id="azar">Sorpréndeme</button><button id="fFav" aria-pressed="false">Favoritos</button><button id="fDia" aria-pressed="false">Abiertos ese día</button><button id="add">Añadir uno</button><button id="paste">Pegar lista</button></div>
 <p id="state" role="status">Cargando tus restaurantes…</p>
-<div id="empty" hidden><h2>Pega aquí tu lista de notas</h2><p>Un restaurante por línea. Si la línea lleva teléfono o enlace, también se guarda.</p><button class="go" id="paste2">Pegar lista</button></div>
-<ul id="list"></ul></main>
-<dialog id="dEdit"><form id="fEdit"><h2 id="tEdit"></h2>
-<label>Restaurante<input id="eName" required></label><label>Barrio o nota<input id="eNote"></label>
-<label>Enlace para reservar<input id="eUrl" inputmode="url" placeholder="https://"></label>
-<label>Teléfono<input id="eTel" type="tel"></label>
+<div id="vL" role="tabpanel" aria-labelledby="tL"></div>
+<div id="vM" role="tabpanel" aria-labelledby="tM" hidden><div id="mapbox"><div id="map"></div></div><p id="hint">Toca cualquier punto del mapa para ver lo que tienes más cerca.</p><div id="nearby"></div></div></main>
+<dialog id="dF"><div id="ficha"></div></dialog>
+<dialog id="dE"><form id="fE"><h2 id="tE"></h2>
+<label>Restaurante<input id="eName" required></label>
+<div class="two"><label>Categoría<input id="eCat" list="catl"></label><label>Símbolo<select id="eIco"></select></label><label>Barrio<input id="eBarrio"></label><label>Ciudad<input id="eCity" placeholder="Donostia"></label><label>Teléfono<input id="eTel" type="tel"></label><label>Precio<select id="ePre"><option value="">Sin poner</option><option>€</option><option>€€</option><option>€€€</option></select></label></div><datalist id="catl"></datalist>
+<label>Web o enlace para reservar<input id="eUrl" inputmode="url" placeholder="https://"></label>
 <label class="check"><input id="eWa" type="checkbox">Acepta reservas por WhatsApp en ese número</label>
+<div><p>Días que cierra</p><div class="days" id="eDays"></div></div>
+<label class="check"><input id="eShut" type="checkbox">Cerrado definitivamente</label>
 <div class="end"><button class="go">Guardar</button><button type="button" id="del">Borrar</button><button type="button" data-close>Cancelar</button></div></form></dialog>
-<dialog id="dPaste"><form id="fPaste"><h2>Pegar lista</h2><p>Un restaurante por línea. Los repetidos se saltan.</p>
-<label>Lista<textarea id="pText" rows="9"></textarea></label>
-<label>O un CSV de «Guardados» de Google Takeout<input id="pFile" type="file" accept=".csv,.txt"></label>
-<div class="end"><button class="go">Añadir a la app</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<dialog id="dP"><form id="fP"><h2>Pegar lista</h2><p>Un restaurante por línea. Los repetidos se saltan.</p><label>Lista<textarea id="pText" rows="9"></textarea></label><div class="end"><button class="go">Añadir a la app</button><button type="button" data-close>Cancelar</button></div></form></dialog>
+<input id="file" type="file" accept="image/*" multiple hidden>
 <div id="toast" role="status" hidden><span></span><button id="undo">Deshacer</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>{
+const IC={"hamburguesa": "<path d=\"M35.58,98.06a16,16,0,0,1-3.23-13.44C39.78,49.5,80,24,128,24s88.22,25.5,95.65,60.62A16,16,0,0,1,207.93,104H48.07A16,16,0,0,1,35.58,98.06Zm193.68,54.42-41.13,15L151,152.57a8,8,0,0,0-5.94,0l-37,14.81L71,152.57a8,8,0,0,0-5.7-.09l-44,16a8,8,0,0,0,5.47,15L40,178.69V184a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40v-9.67l18.73-6.81a8,8,0,1,0-5.47-15ZM24,136H232a8,8,0,0,0,0-16H24a8,8,0,0,0,0,16Z\"/>", "copa": "<path d=\"M205.33,103.67,183.56,29.74A8,8,0,0,0,175.89,24H80.11a8,8,0,0,0-7.67,5.74L50.67,103.67a63.46,63.46,0,0,0,17.42,64.67A87.41,87.41,0,0,0,120,191.63V232H88a8,8,0,1,0,0,16h80a8,8,0,1,0,0-16H136V191.63a87.39,87.39,0,0,0,51.91-23.29A63.48,63.48,0,0,0,205.33,103.67ZM86.09,40h83.82L190,108.19c.09.3.17.6.25.9-21.42,7.68-45.54-1.6-58.63-8.23C106.43,88.11,86.43,86.49,71.68,88.93Z\"/>", "cubiertos": "<path d=\"M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z\"/>", "pizza": "<path d=\"M239.54,63a15.91,15.91,0,0,0-7.25-9.9,201.49,201.49,0,0,0-208.58,0,16,16,0,0,0-5.37,22l96,157.27a16,16,0,0,0,27.36,0l96-157.27A15.82,15.82,0,0,0,239.54,63Zm-55.1,68.53a40,40,0,0,0-41.38,67.77L128,224,96.5,172.43a40,40,0,1,0-41.35-67.76L48.8,94.26a152,152,0,0,1,158.39,0Z\"/>", "cafe": "<path d=\"M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z\"/>", "carne": "<path d=\"M104,192a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16H96A8,8,0,0,1,104,192Zm72-8H160a8,8,0,0,0,0,16h16a8,8,0,0,0,0-16Zm68.39-61.88A16,16,0,0,1,232,128H200v32a40,40,0,0,1-24,72H80a40,40,0,0,1-24-72V128H24A16,16,0,0,1,8.31,109,56.13,56.13,0,0,1,63.22,64h1.64A55.83,55.83,0,0,1,48,24a8,8,0,0,1,16,0,40,40,0,0,0,40,40h48a40,40,0,0,0,40-40,8,8,0,0,1,16,0,55.83,55.83,0,0,1-16.86,40h1.64a56.13,56.13,0,0,1,54.91,45A15.82,15.82,0,0,1,244.39,122.12ZM144,124a12,12,0,1,0,12-12A12,12,0,0,0,144,124Zm-56,0a12,12,0,1,0,12-12A12,12,0,0,0,88,124ZM56,112v-8a39.81,39.81,0,0,1,8-24h-.8A40.09,40.09,0,0,0,24,112Zm144,80a24,24,0,0,0-24-24H80a24,24,0,0,0,0,48h96A24,24,0,0,0,200,192Zm32-80a40.08,40.08,0,0,0-39.2-32H192a39.81,39.81,0,0,1,8,24v8Z\"/>", "brasa": "<path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/>", "plato": "<path d=\"M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM148.12,104a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Z\"/>", "ramen": "<path d=\"M81.77,55c5.35-6.66,6.67-11.16,6.12-13.14-.42-1.49-2.41-2.26-2.43-2.26A8,8,0,0,1,88,24a8.11,8.11,0,0,1,2.38.36c1,.31,9.91,3.33,12.79,12.76,2.46,8.07-.55,17.45-8.94,27.89-5.35,6.66-6.67,11.16-6.12,13.14.42,1.49,2.37,2.24,2.39,2.25A8,8,0,0,1,88,96a8.11,8.11,0,0,1-2.38-.36c-1-.31-9.91-3.33-12.79-12.76C70.37,74.81,73.38,65.43,81.77,55Zm31.06,27.89c2.88,9.43,11.79,12.45,12.79,12.76A8.11,8.11,0,0,0,128,96a8,8,0,0,0,2.5-15.6s-2-.76-2.39-2.25c-.55-2,.77-6.48,6.12-13.14,8.39-10.44,11.4-19.82,8.94-27.89-2.88-9.43-11.78-12.45-12.79-12.76A8.11,8.11,0,0,0,128,24a8,8,0,0,0-2.54,15.59s2,.77,2.43,2.26c.55,2-.77,6.48-6.12,13.14C113.38,65.43,110.37,74.81,112.83,82.88Zm40,0c2.88,9.43,11.79,12.45,12.79,12.76A8.11,8.11,0,0,0,168,96a8,8,0,0,0,2.5-15.6s-2-.76-2.39-2.25c-.55-2,.77-6.48,6.12-13.14,8.39-10.44,11.4-19.82,8.94-27.89-2.88-9.43-11.78-12.45-12.79-12.76A8.11,8.11,0,0,0,168,24a8,8,0,0,0-2.54,15.59s2,.77,2.43,2.26c.55,2-.77,6.48-6.12,13.14C153.38,65.43,150.37,74.81,152.83,82.88ZM224,112H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V216a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,120,8,8,0,0,0,224,112Z\"/>", "dulce": "<path d=\"M224,120a40,40,0,0,1-40-40,8,8,0,0,0-8-8,40,40,0,0,1-40-40,8,8,0,0,0-8-8A104,104,0,1,0,232,128,8,8,0,0,0,224,120ZM75.51,99.51a12,12,0,1,1,0,17A12,12,0,0,1,75.51,99.51Zm25,73a12,12,0,1,1,0-17A12,12,0,0,1,100.49,172.49Zm23-40a12,12,0,1,1,17,0A12,12,0,0,1,123.51,132.49Zm41,48a12,12,0,1,1,0-17A12,12,0,0,1,164.49,180.49Z\"/>", "sushi": "<path d=\"M24 128c0-44 46-72 104-72s104 28 104 72c0 10-8 14-18 11-24-8-54-13-86-13s-62 5-86 13c-10 3-18-1-18-11z\"/><path d=\"M44 160c24-9 53-14 84-14s60 5 84 14c8 3 12 8 12 16 0 16-14 24-30 24H62c-16 0-30-8-30-24 0-8 4-13 12-16z\"/>", "taco": "<path d=\"M128 72c57 0 104 46 104 100 0 8-6 14-14 14H38c-8 0-14-6-14-14C24 118 71 72 128 72z\"/><path d=\"M36 100a18 18 0 0 1 24-24 20 20 0 0 1 32-20 20 20 0 0 1 36-6 20 20 0 0 1 36 6 20 20 0 0 1 32 20 18 18 0 0 1 24 24C200 74 166 58 128 58S56 74 36 100z\"/>", "arepa": "<path d=\"M28 118c0-36 44-62 100-62s100 26 100 62z\"/><path d=\"M20 132h216v14c-14 0-14 12-28 12s-14-12-27-12-13 12-27 12-13-12-26-12-14 12-27 12-14-12-27-12-13 12-27 12-14-12-27-12z\"/><path d=\"M34 172h188c-6 18-26 28-52 28H86c-26 0-46-10-52-28z\"/>"};
+const COL={Hamburguesas:'#b5461a',Sushi:'#c2334d',Elegante:'#5b3a78','Plato combinado':'#2f6f5e',Venezolano:'#8a6500',Mexicano:'#3b7a2a',Italiano:'#a3271f',Probar:'#0f5a70',Desayunos:'#7a4a2a'};
+const DEF={Hamburguesas:'hamburguesa',Sushi:'sushi',Elegante:'copa','Plato combinado':'plato',Venezolano:'arepa',Mexicano:'taco',Italiano:'pizza',Desayunos:'cafe'};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const http=u=>/^https?:\/\//i.test(u||'')?u:'';
-let col=null,rows=[],editing=null,timer,undone=null;
-const SVG='http://www.w3.org/2000/svg';
-for(let x=0;x<1200;x+=60){const p=document.createElementNS(SVG,'path');p.setAttribute('d',`M${x} 226h60M${x} 262h60M${x} 222v48M${x+30} 230c-20 0-20 28 0 28s20-28 0-28`);$('rail').append(p)}
+const svg=k=>`<svg class="i" viewBox="0 0 256 256" aria-hidden="true">${IC[k]||IC.cubiertos}</svg>`;
+const ico=r=>IC[r.icono]?r.icono:DEF[r.cat]||'cubiertos',color=r=>COL[r.cat]||'#4c5a60';
+const HEART='<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128 220S28 160 28 96a52 52 0 0 1 100-20 52 52 0 0 1 100 20c0 64-100 124-100 124z"/></svg>';
+let col=null,assets=null,rows=[],cat='',fav=false,dia=false,cur=null,editing=null,placing=null,timer,undone=null,quiet=0;
+const NS='http://www.w3.org/2000/svg';
+for(let x=0;x<1200;x+=60){const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x} 226h60M${x} 262h60M${x} 222v48M${x+30} 230c-20 0-20 28 0 28s20-28 0-28`);$('rail').append(p)}
 const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-for(let m=19*60+30;m<=23*60;m+=15){const t=pad(m/60|0)+':'+pad(m%60);$('hora').add(new Option(t,t))}
+for(let m=1170;m<=1380;m+=15){const t=pad(m/60|0)+':'+pad(m%60);$('hora').add(new Option(t,t))}
 for(let n=1;n<=12;n++)$('gente').add(new Option(n,n));
+for(const k in IC)$('eIco').add(new Option(k[0].toUpperCase()+k.slice(1),k));
+$('eDays').innerHTML=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map((d,i)=>`<label class="check" style="order:${i||7}"><input type="checkbox" value="${i}" id="d${i}">${d}</label>`).join('');
 $('hora').value='21:00';$('gente').value='2';$('dia').min=$('dia').value=today();
 const plan=['dia','hora','gente','nombre'];
 try{const p=JSON.parse(localStorage.plan||'{}');for(const k of plan)if(p[k]&&!(k==='dia'&&p[k]<today()))$(k).value=p[k]}catch{}
-const digits=t=>{let d=String(t||'').replace(/\D/g,'').replace(/^00/,'');return d.length===9?'34'+d:d};
-const mapsUrl=r=>http(r.maps)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' Donostia San Sebastián');
-function message(){const d=$('dia').value||today(),f=new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),n=+$('gente').value;
- return `Hola, quería reservar mesa para ${n} ${n===1?'persona':'personas'} el ${f} a las ${$('hora').value}${$('nombre').value.trim()?', a nombre de '+$('nombre').value.trim():''}. ¿Tenéis sitio? Gracias.`}
-function route(r){
- if(http(r.url))return[r.url,'Abre su página de reservas'];
- if(r.wa&&digits(r.tel))return[`https://wa.me/${digits(r.tel)}?text=${encodeURIComponent(message())}`,'Abre WhatsApp con el mensaje escrito'];
- return[mapsUrl(r),r.tel?'Llama al teléfono o míralo en Google Maps':'Abre su ficha en Google Maps']}
-function draw(){const q=norm($('buscar').value),s=rows.filter(r=>norm(r.name+' '+(r.note||'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
- $('list').innerHTML=s.map(r=>{const[u,how]=route(r);return`<li><div><h2>${esc(r.name)}</h2>${r.note?`<p>${esc(r.note)}</p>`:''}<p>${how}${r.tel?` · <a href="tel:+${digits(r.tel)}" style="color:inherit">${esc(r.tel)}</a>`:''}</p></div><div class="acts"><a class="btn go" target="_blank" rel="noopener" href="${esc(u)}" aria-label="Reservar en ${esc(r.name)}">Reservar</a><button data-edit="${esc(r.id)}" aria-label="Editar ${esc(r.name)}">Editar</button></div></li>`}).join('');
- $('empty').hidden=!!rows.length||!col;if(col)$('state').textContent=rows.length?(q?`${s.length} de ${rows.length} restaurantes`:`${rows.length} ${rows.length===1?'restaurante':'restaurantes'}`):''}
+const digits=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^00/,'');return d.length===9?'34'+d:d};
+const mapsUrl=r=>http(r.maps)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.name,r.dir,r.city||'Donostia San Sebastián'].filter(Boolean).join(', '));
+const day=()=>new Date(($('dia').value||today())+'T12:00');
+function message(){const f=day().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),n=+$('gente').value,w=$('nombre').value.trim();return `Hola, quería reservar mesa para ${n} ${n===1?'persona':'personas'} el ${f} a las ${$('hora').value}${w?', a nombre de '+w:''}. ¿Tenéis sitio? Gracias.`}
+const wa=r=>`https://wa.me/${digits(r.tel)}?text=${encodeURIComponent(message())}`;
+function route(r){if(r.wa&&digits(r.tel))return[wa(r),'Se abre WhatsApp con el mensaje escrito'];if(http(r.url))return[r.url,'Se abre su web'];return[mapsUrl(r),'Se abre su ficha de Google Maps']}
+const shutDay=r=>(r.cierra||[]).includes(day().getDay());
+const book=r=>r.shut?'<p class="sub">Cerrado definitivamente</p>':`<a class="btn go" target="_blank" rel="noopener" href="${esc(route(r)[0])}" aria-label="Reservar en ${esc(r.name)}">Reservar</a>`;
+const place=r=>[r.barrio&&r.barrio!==r.city?r.barrio:'',r.city].filter(Boolean).join(', ');
+const img=id=>'/_blob/'+encodeURIComponent(id);
+function sel(){const q=norm($('buscar').value),z=$('zona').value,p=$('precio').value;return rows.filter(r=>(!cat||r.cat===cat)&&(!z||r.city===z)&&(!p||r.precio===p)&&(!fav||r.fav)&&(!dia||(!r.shut&&!shutDay(r)))&&norm([r.name,r.barrio,r.note,r.city,r.cat,r.dir].join(' ')).includes(q))}
+const cats=()=>[...new Set([...rows].sort((a,b)=>(a.orden??999)-(b.orden??999)).map(r=>r.cat||'Otros'))];
+function card(r){const f=r.fotos||[];return`<article class="card" style="--c:${color(r)}"><button class="pic" data-open="${esc(r.id)}" aria-label="Ver ${esc(r.name)}">${f[0]?`<img loading="lazy" alt="" src="${img(f[0])}">`:svg(ico(r))}</button>${f.length>1?`<div class="th">${f.slice(1,4).map(x=>`<img loading="lazy" alt="" src="${img(x)}">`).join('')}</div>`:''}<button class="fav" data-fav="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="Favorito: ${esc(r.name)}">${HEART}</button><button class="nm" data-open="${esc(r.id)}">${esc(r.name)}</button><p class="sub">${[r.barrio||r.city,r.precio,r.note].filter(Boolean).map(esc).join(' · ')}${shutDay(r)?'<br>Ese día cierra':''}</p>${book(r)}</article>`}
+function draw(){if(!col)return;const s=sel(),C=cats();
+ const ch=['',...C].map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?svg(DEF[c]||(c==='Otros'?'carne':'cubiertos')):''}${esc(c||'Todo')}</button>`).join('');if($('cats')._h!==ch){$('cats')._h=ch;$('cats').innerHTML=ch;$('catl').innerHTML=C.map(c=>`<option value="${esc(c)}">`).join('')}
+ const n={};rows.forEach(r=>n[r.city]=(n[r.city]||0)+1);const Z=Object.keys(n).filter(k=>k&&k!=='undefined').sort((a,b)=>n[b]-n[a]);const zh='<option value="">Todas</option>'+Z.map(z=>`<option value="${esc(z)}">${esc(z)} (${n[z]})</option>`).join('');if($('zona')._h!==zh){const v=$('zona').value;$('zona')._h=zh;$('zona').innerHTML=zh;$('zona').value=Z.includes(v)?v:''}
+ const un=dia?s.filter(r=>!(r.cierra||[]).length).length:0;
+ $('state').textContent=!rows.length?'Aún no hay restaurantes. Pulsa «Pegar lista» para empezar.':`${s.length} de ${rows.length} restaurantes${un?`. ${un} sin días de cierre apuntados: confírmalo al reservar`:''}`;
+ $('vL').innerHTML=C.map(c=>{const g=s.filter(r=>(r.cat||'Otros')===c);if(!g.length)return'';return`<section style="--c:${COL[c]||'var(--soft)'}"><h2 class="cat">${svg(DEF[c]||(c==='Otros'?'carne':'cubiertos'))}${esc(c)}</h2>${[...Z,undefined,''].map(z=>{const t=g.filter(r=>r.city===z);return t.length?`<h3>${esc(z||'Sin zona')}</h3><div class="grid">${t.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(a.orden??999)-(b.orden??999)).map(card).join('')}</div>`:''}).join('')}</section>`}).join('');
+ pins(s);if(cur&&$('dF').open&&Date.now()>quiet)ficha(cur)}
 function toast(t,u){undone=u;$('toast').firstChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 const fail=()=>toast('No se ha podido guardar. Prueba otra vez.');
-const save=({id,...d})=>col.doc(id).set(d);
-function open(r){if(!col)return toast('Los datos aún no han cargado.');editing=r;$('tEdit').textContent=r?'Editar restaurante':'Añadir restaurante';$('eName').value=r?.name||'';$('eNote').value=r?.note||'';$('eUrl').value=r?.url||'';$('eTel').value=r?.tel||'';$('eWa').checked=!!r?.wa;$('del').hidden=!r;$('dEdit').showModal()}
-function csv(t){const o=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+=x;i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){row.push(c);c=''}else if(x==='\n'){row.push(c.replace(/\r$/,''));o.push(row);row=[];c=''}else c+=x}row.push(c);o.push(row);return o}
-function parse(t){t=t.replace(/^\ufeff/,'');
- const table=csv(t),h=table.findIndex(r=>r.length>2&&r.some(c=>norm(c)==='url'));
- if(h>=0){const u=table[h].findIndex(c=>norm(c)==='url');return table.slice(h+1).filter(r=>r[0]?.trim()).map(r=>({name:r[0].trim(),note:(r[1]||'').trim(),maps:http(r[u])}))}
- return t.split(/\r?\n/).map(l=>{let url='',tel='';
-  l=l.replace(/https?:\/\/\S+/i,m=>(url=m,' ')).replace(/(?:\+|00)?(?:34[\s.-]?)?[6-9]\d{2}(?:[\s.-]?\d){6}(?!\d)/,m=>(tel=m.trim(),' '));
-  l=l.replace(/^\s*(?:[-*•–·]|\d+[.)]|\[[ x]?\])\s*/i,'');
-  const m=l.match(/^(.*?)\s*(?:\s[-–—]\s|[,:;(|])\s*(.*)$/),clean=s=>(s||'').replace(/^[\s,:;|()–—-]+|[\s,:;|()–—-]+$/g,'').replace(/\s+/g,' ');
-  const isMap=/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url);
-  return{name:clean(m?m[1]:l),note:clean(m?m[2]:''),tel,url:isMap?'':url,maps:isMap?url:''}}).filter(r=>r.name)}
-for(const k of plan)$(k).addEventListener('input',()=>{try{localStorage.plan=JSON.stringify(Object.fromEntries(plan.map(k=>[k,$(k).value])))}catch{}draw()});
-$('buscar').oninput=draw;$('add').onclick=()=>open(null);
-$('paste').onclick=$('paste2').onclick=()=>col?$('dPaste').showModal():toast('Los datos aún no han cargado.');
-$('list').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)open(rows.find(r=>r.id===b.dataset.edit))};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('fEdit').onsubmit=async e=>{e.preventDefault();let u=$('eUrl').value.trim();if(u&&!http(u))u='https://'+u;const name=$('eName').value.trim();if(!name)return;
- try{await save({maps:'',...editing,id:editing?.id||crypto.randomUUID(),name,note:$('eNote').value.trim(),url:u,tel:$('eTel').value.trim(),wa:$('eWa').checked});$('dEdit').close();toast('Guardado')}catch{fail()}};
-$('del').onclick=async()=>{const r=editing;try{await col.doc(r.id).delete();$('dEdit').close();toast(r.name+' borrado',()=>save(r))}catch{fail()}};
+const save=({id,...d})=>col.doc(id).set(d),byId=i=>rows.find(r=>r.id===i);
+const patch=(id,o)=>save({...byId(id),...o}).catch(fail);
+function ficha(id){const r=byId(id);if(!r){$('dF').close();return}cur=id;if(document.activeElement?.id==='nota')return;const f=r.fotos||[];
+ $('ficha').innerHTML=`<h2>${esc(r.name)}</h2><p>${[r.cat,place(r),r.precio].filter(Boolean).map(esc).join(' · ')}</p>${f.length?`<div class="ph">${f.map(x=>`<figure><img alt="" src="${img(x)}"><button data-rm="${esc(x)}">Quitar</button></figure>`).join('')}</div>`:''}
+ <div class="end">${book(r)}${r.tel?`<a class="btn" href="tel:+${digits(r.tel)}">${esc(r.tel)}</a>`:''}</div>
+ ${r.shut?'':`<p class="sub">${route(r)[1]}${r.dir?`. ${esc(r.dir)}`:''}</p>`}${r.aviso?`<p class="warn">${esc(r.aviso)}</p>`:''}
+ <label>Tu nota<textarea id="nota" rows="2" placeholder="Qué pedir, con quién ir…">${esc(r.note)}</textarea></label>
+ <div class="end"><button data-a="fav" aria-pressed="${!!r.fav}">Favorito</button>${assets?'<button data-a="foto">Añadir fotos</button>':''}<a class="btn" style="color:inherit" target="_blank" rel="noopener" href="${esc(mapsUrl(r))}">Fotos y horario en Google</a><button data-a="mapa">${r.lat?'Ver en el mapa':'Colocar en el mapa'}</button>${r.lat?'<button data-a="mover">Mover</button>':''}<button data-a="edit">Editar</button><button data-a="x">Cerrar</button></div>`;
+ if(!$('dF').open)$('dF').showModal()}
+$('ficha').onclick=e=>{const b=e.target.closest('button');if(!b)return;quiet=0;const r=byId(cur);if(b.dataset.rm)return patch(cur,{fotos:r.fotos.filter(x=>x!==b.dataset.rm)});
+ ({fav:()=>patch(cur,{fav:!r.fav}),foto:()=>$('file').click(),x:()=>$('dF').close(),edit:()=>{$('dF').close();edit(r)},mapa:()=>{$('dF').close();if(r.lat){view('mapa');map?.setView([r.lat,r.lng],17)}else put(r)},mover:()=>{$('dF').close();put(r)}})[b.dataset.a]?.()};
+$('ficha').addEventListener('change',e=>{if(e.target.id==='nota')quiet=Date.now()+1500,patch(cur,{note:e.target.value.trim()})});
+function put(r){placing=r.id;view('mapa');$('hint').textContent=`Toca en el mapa dónde está ${r.name}.`}
+$('file').onchange=async e=>{const id=cur,fs=[...e.target.files];e.target.value='';if(!fs.length)return;toast('Subiendo fotos…');try{const ids=[];for(const f of fs){const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);ids.push((await assets.upload(await new Promise(r=>c.toBlob(r,'image/jpeg',.82)))).id)}await save({...byId(id),fotos:[...(byId(id).fotos||[]),...ids]});toast('Fotos guardadas')}catch{toast('No se han podido subir las fotos.')}};
+function edit(r){if(!col)return toast('Los datos aún no han cargado.');editing=r;$('tE').textContent=r?'Editar restaurante':'Añadir restaurante';const v=r||{cat,city:$('zona').value||'Donostia'};$('eName').value=v.name||'';$('eCat').value=v.cat||'';$('eIco').value=ico(v);$('eBarrio').value=v.barrio||'';$('eCity').value=v.city||'';$('eTel').value=v.tel||'';$('ePre').value=v.precio||'';$('eUrl').value=v.url||'';$('eWa').checked=!!v.wa;$('eShut').checked=!!v.shut;for(let i=0;i<7;i++)$('d'+i).checked=(v.cierra||[]).includes(i);$('del').hidden=!r;$('dE').showModal()}
+$('eCat').onchange=()=>{if(DEF[$('eCat').value])$('eIco').value=DEF[$('eCat').value]};
+$('fE').onsubmit=async e=>{e.preventDefault();let u=$('eUrl').value.trim();if(u&&!http(u))u='https://'+u;const name=$('eName').value.trim();if(!name)return;
+ try{await save({...(editing&&byId(editing.id)||editing),id:editing?.id||crypto.randomUUID(),name,cat:$('eCat').value.trim()||'Otros',icono:$('eIco').value,barrio:$('eBarrio').value.trim(),city:$('eCity').value.trim()||'Donostia',tel:$('eTel').value.trim(),precio:$('ePre').value,url:u,wa:$('eWa').checked,shut:$('eShut').checked,cierra:[0,1,2,3,4,5,6].filter(i=>$('d'+i).checked)});$('dE').close();toast('Guardado')}catch{fail()}};
+$('del').onclick=async()=>{const r=editing;try{await col.doc(r.id).delete();$('dE').close();toast(r.name+' borrado',()=>save(r))}catch{fail()}};
 $('undo').onclick=()=>{$('toast').hidden=true;undone?.().catch(fail)};
-$('pFile').onchange=async e=>{const f=e.target.files[0];if(f)$('pText').value=await f.text()};
-$('fPaste').onsubmit=async e=>{e.preventDefault();const seen=new Set(rows.map(r=>norm(r.name))),all=parse($('pText').value),add=all.filter(r=>!seen.has(norm(r.name))&&seen.add(norm(r.name)));
- try{for(const r of add)await save({note:'',tel:'',url:'',maps:'',wa:false,...r,id:crypto.randomUUID()});$('fPaste').reset();$('dPaste').close();toast(`${add.length} ${add.length===1?"añadido":"añadidos"}${all.length>add.length?`, ${all.length-add.length} repetidos`:''}`)}catch{fail()}};
-const hot=window.claude?.hot,F=['eName','eNote','eUrl','eTel','pText','buscar'];
-document.addEventListener('input',()=>hot?.snapshot?.(()=>({v:F.map(i=>$(i).value),wa:$('eWa').checked,ed:editing,open:$('dEdit').open?'e':$('dPaste').open?'p':''})));
-let back=null;const start=d=>{back=d?.v?d:null;restore()};
-function restore(){if(!back||!col)return;const d=back;back=null;if(d.open==='e')open(d.ed);if(d.open==='p')$('dPaste').showModal();F.forEach((i,n)=>$(i).value=d.v[n]);$('eWa').checked=d.wa;draw()}
+function parse(t){const L=t.replace(/^\ufeff/,'').split(/\r?\n/),nested=L.some(l=>/^\s+[-*•–·]/.test(l));let group='';
+ return L.map(l=>{let url='',tel='';if(nested&&l.trim()&&!/^\s/.test(l)){group=/^[-*•–·]/.test(l)?l.replace(/^[-*•–·]\s*/,'').replace(/:?\s*$/,''):'';return{}}
+  l=l.replace(/https?:\/\/\S+/i,m=>(url=m,' ')).replace(/(?:\+|00)?(?:34[\s.-]?)?[6-9]\d{2}(?:[\s.-]?\d){6}(?!\d)/,m=>(tel=m.trim(),' ')).replace(/^\s*(?:[-*•–·]|\d+[.)]|\[[ x]?\])\s*/i,'');
+  const m=l.match(/^(.*?)\s*(?:\s[-–—]\s|[,:;(|])\s*(.*)$/),clean=s=>(s||'').replace(/^[\s,:;|()–—-]+|[\s,:;|()–—-]+$/g,'').replace(/\s+/g,' '),g=/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url);
+  return{name:clean(m?m[1]:l),barrio:clean(m?m[2]:''),tel,cat:group||'Otros',icono:DEF[group]||'cubiertos',city:'Donostia',url:g?'':url,maps:g?url:''}}).filter(r=>r.name)}
+$('fP').onsubmit=async e=>{e.preventDefault();const key=r=>norm(r.name+'|'+(r.barrio||'')),seen=new Set(rows.map(key)),all=parse($('pText').value),add=all.filter(r=>!seen.has(key(r))&&seen.add(key(r)));
+ try{for(const r of add)await save({...r,id:crypto.randomUUID()});$('fP').reset();$('dP').close();toast(`${add.length} ${add.length===1?'añadido':'añadidos'}${all.length>add.length?`, ${all.length-add.length} repetidos`:''}`)}catch{fail()}};
+for(const k of plan)$(k).addEventListener('input',()=>{try{localStorage.plan=JSON.stringify(Object.fromEntries(plan.map(k=>[k,$(k).value])))}catch{}draw()});
+$('buscar').oninput=$('zona').onchange=$('precio').onchange=()=>{draw();fit()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;draw();fit()}};
+$('fFav').onclick=()=>{fav=!fav;$('fFav').setAttribute('aria-pressed',fav);draw()};$('fDia').onclick=()=>{dia=!dia;$('fDia').setAttribute('aria-pressed',dia);draw()};
+$('azar').onclick=()=>{const s=sel().filter(r=>!r.shut&&!shutDay(r));s.length?ficha(s[Math.random()*s.length|0].id):toast('No hay ninguno con esos filtros.')};
+$('add').onclick=()=>edit(null);$('paste').onclick=()=>col?$('dP').showModal():toast('Los datos aún no han cargado.');
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),f=e.target.closest('[data-fav]');if(f)patch(f.dataset.fav,{fav:!byId(f.dataset.fav).fav});else if(o)ficha(o.dataset.open)});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+/* mapa */
+let map=null,layer=null,meMark=null,names=null,NAMES=[],geo=null,shown=false;const css=n=>getComputedStyle($('probe')).getPropertyValue(n);
+const probe=document.createElement('i');probe.id='probe';probe.hidden=true;document.body.append(probe);
+const val=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const dec=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/1e5,y/1e5])}return o};
+async function initMap(){if(map||!window.L)return;map=L.map('map',{preferCanvas:true,minZoom:9,maxZoom:19,zoomSnap:.5}).setView([43.3205,-1.984],14.5);map.attributionControl.setPrefix('').addAttribution('Datos: Overture Maps, © OpenStreetMap');
+ layer=L.layerGroup().addTo(map);names=L.layerGroup().addTo(map);map.on('click',e=>tap(e.latlng));
+ try{geo=await(await fetch('mapa.json')).json();base()}catch{$('hint').textContent='No se han podido cargar las calles. Los símbolos sí están en su sitio.'}pins(sel())}
+let drawn=[];
+function base(){drawn.forEach(l=>l.remove());const rd=L.canvas({padding:.3}),o=(c,x)=>({renderer:rd,interactive:false,...x,color:c,fillColor:c});drawn=[];const put=l=>drawn.push(l.addTo(map));
+ const wide=z=>z<12?[1.2,.5,0]:z<14?[2,1.2,.6]:z<15.5?[4,3,1.6]:z<17?[7,5,3.5]:[11,9,7];
+ put(L.polygon(geo.k.map(p=>p.map(dec)),o(val('--mk'),{stroke:false,fillOpacity:1})));put(L.polygon(geo.w.map(p=>p.map(dec)),o(val('--mw'),{stroke:false,fillOpacity:1})));
+ const ls=[2,1,0].map(k=>{const l=L.polyline(geo.r[k].map(x=>dec(x[1])),o(val(k?'--mr':'--mb'),{}));put(l);return[k,l]});
+ const w=()=>{const v=wide(map.getZoom());ls.forEach(([k,l])=>l.setStyle({weight:v[k]||.01,opacity:v[k]?1:0}))};if(base.w)map.off('zoomend',base.w);base.w=w;map.on('zoomend',w);w();
+ NAMES=geo.r.flat().filter(x=>x[0]).map(x=>{const p=dec(x[1]);return[x[0],p[p.length>>1]]});map.off('moveend',labels);map.on('moveend',labels);labels()}
+function labels(){names.clearLayers();if(map.getZoom()<16.5)return;const b=map.getBounds(),got=new Set,used=[];for(const[n,p]of NAMES){if(got.has(n)||!b.contains(p))continue;const q=map.latLngToContainerPoint(p);if(used.some(u=>Math.abs(u.x-q.x)<130&&Math.abs(u.y-q.y)<20))continue;used.push(q);got.add(n);L.tooltip({permanent:true,direction:'center',className:'st',interactive:false}).setLatLng(p).setContent(esc(n)).addTo(names);if(used.length>24)break}}
+function pins(s){if(!map)return;layer.clearLayers();for(const r of s)if(r.lat){L.marker([r.lat,r.lng],{title:r.name,alt:r.name,icon:L.divIcon({className:'pin'+(r.shut?' off':''),html:svg(ico(r)),iconSize:[36,36]})}).on('add',e=>e.target.getElement().style.setProperty('--c',color(r))).bindPopup(()=>`<b>${esc(r.name)}</b><br>${esc([r.barrio||r.city,r.precio].filter(Boolean).join(' · '))}<div class="end">${book(r)}<button data-open="${esc(r.id)}">Ficha</button></div>`,{minWidth:210}).addTo(layer)}}
+function fit(){if(!map||$('vM').hidden)return;const p=sel().filter(r=>r.lat).map(r=>[r.lat,r.lng]);if(p.length)map.fitBounds(p,{padding:[40,40],maxZoom:16})}
+function tap(p){if(placing){const id=placing;placing=null;const u={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)};if(/ubicación|Aparece/.test(byId(id).aviso||''))u.aviso='';patch(id,u);$('hint').textContent='Toca cualquier punto del mapa para ver lo que tienes más cerca.';return toast('Colocado en el mapa')}
+ meMark?.remove();meMark=L.marker(p,{interactive:false,icon:L.divIcon({className:'me',iconSize:[18,18]})}).addTo(map);
+ const n=sel().filter(r=>r.lat&&!r.shut).map(r=>[map.distance(p,[r.lat,r.lng]),r]).sort((a,b)=>a[0]-b[0]).slice(0,5);
+ $('hint').textContent='Lo más cercano a ese punto, en línea recta:';$('nearby').innerHTML=n.map(([d,r])=>`<button data-open="${esc(r.id)}"><b>${esc(r.name)}</b><span>${d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}</span></button>`).join('')}
+function view(v){const m=v==='mapa';$('vL').hidden=m;$('vM').hidden=!m;$('tL').setAttribute('aria-selected',!m);$('tM').setAttribute('aria-selected',m);if((location.hash==='#mapa')!==m)location.hash=m?'mapa':'lista';if(m){initMap();map?.invalidateSize();if(cat||$('zona').value)fit()}}
+$('tL').onclick=()=>view('lista');$('tM').onclick=()=>view('mapa');addEventListener('hashchange',()=>view(location.hash.slice(1)));
+new MutationObserver(()=>geo&&base()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>geo&&base());
+/* borradores entre versiones */
+const hot=window.claude?.hot,F=['eName','eCat','eIco','eBarrio','eCity','eTel','ePre','eUrl','pText','buscar'];let back=null;
+document.addEventListener('input',()=>hot?.snapshot?.(()=>({v:F.map(i=>$(i).value),ed:editing,open:$('dE').open?'e':$('dP').open?'p':'',n:$('dF').open&&$('nota')?[cur,$('nota').value]:null})));
+const start=d=>{back=d?.v?d:null;restore()};
+function restore(){if(!back||!col)return;const d=back;back=null;if(d.open==='e')edit(d.ed);if(d.open==='p')$('dP').showModal();F.forEach((i,n)=>$(i).value=d.v[n]??'');if(d.n){ficha(d.n[0]);$('nota').value=d.n[1]}draw()}
 hot?.ready?hot.ready(start):start(hot?.data);
-(async()=>{const off='No se han podido cargar tus restaurantes. Abre la página con tu sesión de Claude iniciada y recarga.';
- const t=setTimeout(()=>$('state').textContent=off,10000);
+view(location.hash.slice(1));
+(async()=>{const off='No se han podido cargar tus restaurantes. Abre la página con tu sesión de Claude iniciada y recarga.',t=setTimeout(()=>$('state').textContent=off,10000);
+ window.claude?.use('assets').then(a=>assets=a).catch(()=>{});
  try{const db=await window.claude?.use('db');if(!db)throw 0;const c=db.collection('sitios');
   c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(t);rows=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r.name);col=c;draw();restore()},()=>{clearTimeout(t);$('state').textContent=off})
  }catch{clearTimeout(t);$('state').textContent=off}})();
