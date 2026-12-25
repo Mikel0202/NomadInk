@@ -237,4 +237,6 @@ const listo = d => { base = d.sitios; S.nombre ||= d.nombre || ''; junta(); pint
   $('n').textContent = 'Escribe tu clave para ver tus restaurantes.'; const pide = m => { hoja(`<h2>Tu clave</h2><p class="sub">${m || 'Solo te la pido la primera vez en este móvil.'}</p><form id="fK"><label>Clave<input id="k" type="password" autocomplete="current-password" autocapitalize="off"></label><button class="go" style="width:100%;margin-top:14px">Entrar</button></form>`); $('fK').onsubmit = async e => { e.preventDefault(); const v = $('k').value.trim(); $('fK').querySelector('button').textContent = 'Un momento…'; try { clave = await llave(v, b64(modo.sal)); await entra(); await recuerda(); fuera() } catch { clave = null; pide('Esa clave no es. Prueba otra vez.') } } }; pide() })();
 addEventListener('load', () => setTimeout(() => leaflet().catch(() => { }), 3000)); /* el mapa, listo de antemano y sin frenar el arranque */
 if (PROPIA && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+/* el iPhone deja la app abierta por detrás días enteros: si vuelve tras media hora, se abre de nuevo y coge lo último */
+let ido = 0; if (PROPIA) document.addEventListener('visibilitychange', () => { if (document.hidden) ido = Date.now(); else if (ido && Date.now() - ido > 18e5 && !$('hoja').open) location.reload() });
 }
