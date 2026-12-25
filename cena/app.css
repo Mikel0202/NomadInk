@@ -47,3 +47,4 @@ details{background:var(--caja);border-radius:13px;padding:0 16px}summary{min-hei
 .fo .ini{padding:16px 0 0 18px}
 
 .gru b{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0d2a35;border:2.5px solid #5f7680;font-size:17px;font-weight:700;box-shadow:0 1px 5px #0006}.gru.mio b{background:#0b4a5e;color:#fff;border-color:#fff}
+#bAzar{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:14px;background:#ffffff1f;font-weight:600}#bAzar svg{width:22px;height:22px;stroke-width:2.2}#resp>.dos{margin-top:12px}
